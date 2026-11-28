@@ -1,6 +1,6 @@
 {
-  "name": "F1 Manager 2024 Setup Sheet",
-  "short_name": "Setup Sheet",
+  "name": "Pit Wall: F1 Manager 2024 Setup Calculator",
+  "short_name": "Pit Wall",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
