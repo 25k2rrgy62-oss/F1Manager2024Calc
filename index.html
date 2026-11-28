@@ -417,6 +417,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .change[aria-checked="true"] .what b{text-decoration:line-through;text-decoration-thickness:2px}
 .changes .ch-done{padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--green);border-top:1px solid color-mix(in srgb,var(--team) 20%,transparent)}
 @media (max-width:640px){ .changes{margin:4px 14px 12px} }
+
+/* ---------- What changed since the last run ---------- */
+.row{transition:box-shadow 300ms ease,background-color 300ms ease}
+.row.moved{box-shadow:inset 4px 0 0 var(--team);background:color-mix(in srgb,var(--team) 6%,transparent)}
+.meta{flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.delta{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);
+  background:color-mix(in srgb,var(--team) 24%,transparent);border:1px solid color-mix(in srgb,var(--team) 45%,transparent)}
+.delta b{font-weight:750}
+.same{font-size:13px;color:var(--muted)}
+.basev{font-size:13px;color:var(--muted);margin-left:auto}
+.ghost{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 55%,transparent);
+  pointer-events:none;left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
 
@@ -886,6 +898,7 @@ function renderSetup(){
         <button class="step" type="button" data-step="-1" data-i="${i}" aria-label="${p.name} down one step"><svg><use href="#i-minus"/></svg></button>
         <div class="track">
           <span class="notch" style="--at:${base[i]/p.steps}" title="Base setup"></span>
+          <span class="ghost" id="gh${i}" title="Last run" hidden></span>
           <input id="sl${i}" type="range" min="0" max="${p.steps}" step="1" value="${s.setup[i]}" data-i="${i}">
         </div>
         <button class="step" type="button" data-step="1" data-i="${i}" aria-label="${p.name} up one step"><svg><use href="#i-plus"/></svg></button>
@@ -934,9 +947,17 @@ function updateLive(){
     sliderFill(r);
     document.querySelector(`.step[data-i="${i}"][data-step="-1"]`).disabled=s.setup[i]<=0;
     document.querySelector(`.step[data-i="${i}"][data-step="1"]`).disabled=s.setup[i]>=p.steps;
-    const offBase=base[i]!==s.setup[i], offLast=last && last.s[i]!==s.setup[i];
-    $("meta"+i).innerHTML=`<span class="${offBase?"off":""}">Base ${p.fmt(base[i])}</span>`
-      +(last?`<span class="${offLast?"off":""}">Last run ${p.fmt(last.s[i])}</span>`:"");
+    /* show what changed since the last run, not just the old number */
+    const offLast=!!last && last.s[i]!==s.setup[i], row=v.closest(".row");
+    row.classList.toggle("moved",offLast);
+    const gh=$("gh"+i); gh.hidden=!offLast;
+    if(offLast) gh.style.setProperty("--at",last.s[i]/p.steps);
+    let html="";
+    if(offLast){
+      const k=s.setup[i]-last.s[i], n=Math.abs(k);
+      html=`<span class="delta">Changed from ${p.fmt(last.s[i])}: <b>${n} click${n>1?"s":""}, ${MOVE[i][k>0?0:1]}</b></span>`;
+    }else if(last) html=`<span class="same">Same as last run</span>`;
+    $("meta"+i).innerHTML=html+`<span class="basev">Base ${p.fmt(base[i])}</span>`;
   });
   if(!result) return;
   STATS.forEach((st,k)=>{
@@ -1123,9 +1144,9 @@ function goTrack(slot,id){
   if(r){ slot.setup=r.setup; slot.fb=r.fb; slot.runs=r.runs; }
   else { slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id); }
 }
-/* the race weekend is shared: every driver is at the same track */
-function setTrackAll(id){
-  state.slots.forEach(x=>goTrack(x,id));
+/* move drivers to a track; nothing is asked or lost, their runs wait for them */
+function moveTo(slots,id){
+  slots.forEach(x=>goTrack(x,id));
   shownCount=null; swapTrack=true; teamDraft=null;
   renderAll();
 }
@@ -1245,11 +1266,13 @@ $("driverSel").addEventListener("change",ev=>{
   renderAll();
   if(!v) $("carName").focus();
 });
-$("trackSel").addEventListener("change",ev=>setTrackAll(ev.target.value));
+/* each driver has their own track */
+$("trackSel").addEventListener("change",ev=>moveTo([cur()],ev.target.value));
 /* next race weekend: every driver on this track moves on together */
+/* next race weekend: drivers who were at this track move on together */
 $("nextTrack").addEventListener("click",()=>{
-  const i=TRACKS.findIndex(t=>t.id===cur().track);
-  setTrackAll(TRACKS[(i+1)%TRACKS.length].id);
+  const from=cur().track, i=TRACKS.findIndex(t=>t.id===from);
+  moveTo(state.slots.filter(x=>x.track===from),TRACKS[(i+1)%TRACKS.length].id);
 });
 function removeSlot(){
   if(state.slots.length<2 || !confirm(`Remove ${slotName(cur(),state.active)} and their runs?`)) return;
@@ -1325,7 +1348,6 @@ $("themeBtn").addEventListener("click",()=>{
 });
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme);
 
-{ const T=cur().track; state.slots.forEach(x=>goTrack(x,T)); }
 applyTheme();
 renderAll();
 window.F1M={PARAMS,STATS,TRACKS,effects,solve,preset,feasible};
