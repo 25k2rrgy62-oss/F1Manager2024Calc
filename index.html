@@ -370,6 +370,30 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @keyframes wipe{0%{opacity:.95;transform:translateX(-110%) skewX(-14deg)}100%{opacity:.95;transform:translateX(260%) skewX(-14deg)}}
 .weekend.won .trackname{animation:won 700ms 500ms var(--ease-out) both}
 @keyframes won{40%{transform:scale(1.04)}}
+
+/* ---------- Setups left (bottom bar) ---------- */
+.left{display:grid;gap:6px;min-width:0;flex:1 1 220px}
+.lefttext{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lefttext b{color:var(--ink);font-weight:700;font-size:16px}
+.meter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;width:100%;border-radius:3px;transform-origin:left;transform:scaleX(var(--p,0));
+  background:linear-gradient(90deg,var(--team),var(--purple));transition:transform 900ms var(--ease-out)}
+.left.found .meter i{background:var(--purple)}
+@media (max-width:640px){
+  .dock{flex-wrap:wrap;row-gap:10px}
+  .dock .left{flex:1 1 100%}
+  .lefttext{display:flex;justify-content:space-between;gap:8px}
+}
+
+/* ---------- Switching drivers ---------- */
+@property --team{syntax:"<color>";inherits:true;initial-value:#e8132b}
+@property --on-team{syntax:"<color>";inherits:true;initial-value:#ffffff}
+:root{transition:--team 500ms ease,--on-team 500ms ease}
+.slidein{animation:slidein 460ms var(--ease-out) both}
+.grid.slidein{animation-delay:50ms}
+.stack.slidein{animation-delay:100ms}
+@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 32px));filter:blur(3px)}}
+.tab[aria-selected="true"]{transition:background-color 500ms ease,color 300ms ease}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
 
@@ -492,6 +516,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <div class="phead"><h2 id="hFb">Driver feedback</h2><span class="sp"></span><p>What the driver said after the stint</p></div>
       <div id="fbRows"></div>
       <div class="foot dock">
+        <div class="left" id="left" aria-live="polite">
+          <div class="lefttext"><b class="num" id="leftCount"></b> <span id="leftLabel"></span></div>
+          <div class="meter" aria-hidden="true"><i id="leftMeter"></i></div>
+        </div>
         <span class="sp"></span>
         <button class="btn go" id="findBtn" type="button"><span class="lbl">Find next setup</span></button>
       </div>
@@ -919,8 +947,33 @@ function renderRuns(){
     </div>`).reverse().join("")}</div>`;
   $("runs").innerHTML=table+cards;
 }
+let shownCount=null, countAnim=0;
+function renderLeft(){
+  const n=result.count, el=$("left"), label=$("leftLabel"), out=$("leftCount");
+  const p=n<=0?1:1-Math.log(n)/Math.log(TOTAL);
+  el.style.setProperty("--p",Math.max(.02,Math.min(1,p)).toFixed(3));
+  el.classList.toggle("found",n===1);
+  label.textContent = n===TOTAL ? "setups possible, nothing ruled out yet"
+    : n===1 ? "setup left: this should be the one"
+    : n===0 ? "No setup fits every answer, so this is the closest"
+    : "of "+TOTAL.toLocaleString("en-US")+" setups left";
+  out.hidden = n===0;
+  const from=shownCount??n; shownCount=n;
+  cancelAnimationFrame(countAnim);
+  if(from===n || reduced()){ out.textContent=n.toLocaleString("en-US"); return; }
+  const t0=performance.now(), dur=900;
+  /* count down on a log scale so big drops still read as a countdown */
+  const la=Math.log(Math.max(1,from)), lb=Math.log(Math.max(1,n));
+  const tick=now=>{
+    const k=Math.min(1,(now-t0)/dur), v=Math.round(Math.exp(la+(lb-la)*easeOut(k)));
+    out.textContent=(k<1?v:n).toLocaleString("en-US");
+    if(k<1) countAnim=requestAnimationFrame(tick);
+  };
+  countAnim=requestAnimationFrame(tick);
+}
 function renderStatus(){
   const s=cur(), last=lastRun(), el=$("status");
+  renderLeft();
   const done=last && last.fb.every(f=>f==="o");
   el.classList.toggle("done",!!done);
   let msg;
@@ -1018,12 +1071,19 @@ function goTrack(slot,id){
 
 $("tabs").addEventListener("click",ev=>{
   const b=ev.target.closest("button"); if(!b) return;
+  const before=state.active;
   if(b.dataset.add){
     state.slots.push(newSlot("Driver "+(state.slots.length+1),cur().track));
     state.active=state.slots.length-1;
   }else state.active=+b.dataset.i;
-  teamDraft=null; editing=null;
+  if(state.active===before) return;
+  teamDraft=null; editing=null; shownCount=null;
   renderAll();
+  /* the new driver's page slides in from the side of the tab you tapped */
+  if(!reduced()){
+    const dir=state.active>before?1:-1;
+    document.querySelectorAll(".weekend,.grid,.stack").forEach(el=>{ el.style.setProperty("--dir",dir); restart(el,"slidein"); });
+  }
   $("tabs").querySelector('[aria-selected="true"]').scrollIntoView({block:"nearest",inline:"nearest"});
 });
 /* custom drivers are remembered so they can be picked again in any slot */

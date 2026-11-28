@@ -10,7 +10,7 @@ It is one static page (`index.html`). There is no server and no account, and it 
 2. The sliders start on the base setup for that track (the small notch on each slider marks it). Put the same values on the car in the game.
 3. Run a practice stint. For each of Oversteer, Braking, Cornering, Traction and Straights, tap what the driver said: **Optimal**, **Great**, **Good** or **Bad**. Leave an area blank if the driver hasn't rated it yet.
 4. Press **Find next setup**. The run is saved and the sliders move to the next setup to try.
-5. Repeat until all five areas are Optimal.
+5. Repeat until all five areas are Optimal. The bar at the bottom shows how many of the 1,012,095 possible setups are still left.
 
 Each driver has its own tab with its own track, setup and runs. The page takes on the selected driver's team colour, and feedback uses timing-screen colours: purple Optimal, green Great, yellow Good, red Bad. Everything is saved in your browser. The page has no ads and no tracking. It is built for phones first, has light and dark modes (it follows your phone's setting until you tap the sun/moon button), and can be added to your home screen with its own icon.
 
