@@ -389,9 +389,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @property --team{syntax:"<color>";inherits:true;initial-value:#e8132b}
 @property --on-team{syntax:"<color>";inherits:true;initial-value:#ffffff}
 :root{transition:--team 500ms ease,--on-team 500ms ease}
-.slidein{animation:slidein 460ms var(--ease-out) both}
-.grid.slidein{animation-delay:50ms}
-.stack.slidein{animation-delay:100ms}
+/* the docked bottom bar is never animated: a transformed ancestor would unpin it */
+.slidein{animation:slidein 460ms var(--ease-out) backwards;animation-delay:calc(var(--n,0) * 45ms)}
 @keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 32px));filter:blur(3px)}}
 .tab[aria-selected="true"]{transition:background-color 500ms ease,color 300ms ease}
 /* theme switch crossfade */
@@ -400,7 +399,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* ---------- Phone ---------- */
 @media (max-width:640px){
   body{font-size:16px}
-  .wrap{padding:0 12px calc(96px + env(safe-area-inset-bottom))}
+  .wrap{padding:0 12px calc(170px + env(safe-area-inset-bottom))}
+  /* keep anything scrolled into view clear of the docked bottom bar */
+  html{scroll-padding-bottom:calc(160px + env(safe-area-inset-bottom))}
   .mark{flex-direction:column;gap:0}
   .mark span{font-size:13px;margin-top:-2px}
   .phead p{display:none}
@@ -1082,7 +1083,11 @@ $("tabs").addEventListener("click",ev=>{
   /* the new driver's page slides in from the side of the tab you tapped */
   if(!reduced()){
     const dir=state.active>before?1:-1;
-    document.querySelectorAll(".weekend,.grid,.stack").forEach(el=>{ el.style.setProperty("--dir",dir); restart(el,"slidein"); });
+    document.querySelectorAll(".weekend, .grid .panel > :not(.dock), .stack").forEach((el,n)=>{
+      el.style.setProperty("--dir",dir); el.style.setProperty("--n",Math.min(n,6));
+      restart(el,"slidein");
+      el.addEventListener("animationend",()=>el.classList.remove("slidein"),{once:true});
+    });
   }
   $("tabs").querySelector('[aria-selected="true"]').scrollIntoView({block:"nearest",inline:"nearest"});
 });
