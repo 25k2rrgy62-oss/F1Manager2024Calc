@@ -90,7 +90,7 @@ svg{display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rule);background:var(--sheet-2);
   border-radius:var(--r-sm);padding:8px 14px;min-height:42px;font-weight:600;
   transition:transform 160ms var(--ease-out),border-color 150ms ease,background-color 150ms ease}
-.btn:hover{border-color:var(--muted)}
+@media (hover:hover){.btn:hover{border-color:var(--muted)}}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent}
 .btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
@@ -105,7 +105,7 @@ svg{display:block}
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:11px 14px;border-radius:12px 12px 0 0;scroll-snap-align:start;
   font-weight:600;color:var(--muted);white-space:nowrap;transition:color 150ms ease,background-color 200ms ease}
-.tab:hover{color:var(--ink)}
+@media (hover:hover){.tab:hover{color:var(--ink)}}
 .tab i{width:4px;height:16px;border-radius:2px;flex-shrink:0}
 .tab[aria-selected="true"]{background:var(--sheet);color:var(--ink)}
 .tab.add{font-weight:500}
@@ -200,7 +200,7 @@ svg{display:block}
 .step{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet-2);display:grid;place-items:center;
   transition:transform 160ms var(--ease-out),border-color 150ms ease,opacity 150ms ease}
 .step svg{width:16px;height:16px}
-.step:hover{border-color:var(--muted)}
+@media (hover:hover){.step:hover{border-color:var(--muted)}}
 .step:active{transform:scale(.9)}
 .step:disabled{opacity:.3;cursor:default;transform:none}
 .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--rule)}
@@ -216,7 +216,7 @@ svg{display:block}
 .seg[data-f="d"]{--c:var(--yellow);--i:2} .seg[data-f="b"]{--c:var(--red);--i:3}
 .chip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;min-height:40px;padding:4px 2px;
   font-weight:600;font-size:14px;color:var(--muted);transition:color 200ms ease,transform 160ms var(--ease-out)}
-.chip:hover{color:var(--ink)}
+
 .chip:active{transform:scale(.95)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc);flex-shrink:0;transition:opacity 200ms ease}
 .chip[data-f="o"]{--cc:var(--purple)} .chip[data-f="g"]{--cc:var(--green)} .chip[data-f="d"]{--cc:var(--yellow)} .chip[data-f="b"]{--cc:var(--red)}
@@ -308,7 +308,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .phead h2{display:flex;align-items:center;gap:10px}
 .phead h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--team)}
 .chip{color:var(--cc)}
-.chip:hover{color:var(--cc);filter:brightness(1.15)}
+@media (hover:hover){ .chip:not([aria-pressed="true"]):hover{filter:brightness(1.2)} }
+/* a picked option always reads dark-on-colour, even while iOS keeps it "hovered" */
+.seg .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]:hover{color:var(--on-timing);filter:none}
 .value{color:var(--ink)}
 .track input::-webkit-slider-thumb{background:var(--team);border-color:var(--sheet0)}
 .track input::-moz-range-thumb{background:var(--team);border-color:var(--sheet0)}
