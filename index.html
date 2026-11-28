@@ -313,6 +313,44 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .track input::-webkit-slider-thumb{background:var(--team);border-color:var(--sheet0)}
 .track input::-moz-range-thumb{background:var(--team);border-color:var(--sheet0)}
 .track input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
+
+/* ---------- Custom driver ---------- */
+.namefield{flex:1 1 100%;display:grid;gap:10px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:32px;height:32px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 1px var(--glass-line),inset 0 0 0 1px rgba(0,0,0,.12);
+  transition:transform 200ms var(--ease-out),box-shadow 200ms ease}
+.sw:active{transform:scale(.9)}
+.sw[aria-checked="true"]{transform:scale(1.1);box-shadow:0 0 0 2px var(--team),0 0 0 4px var(--on-team)}
+
+.weekend .editbtn{min-height:46px;border-radius:12px;background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
+.namefield:not([hidden]){animation:rise 320ms var(--ease-out)}
+/* ---------- Find next setup sequence ---------- */
+.btn.go{position:relative;overflow:hidden;isolation:isolate}
+.btn.go .lbl{display:inline-flex;align-items:center;gap:8px}
+.btn.go .lbl.in{animation:lblin 340ms var(--ease-out)}
+@keyframes lblin{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
+.btn.go.busy{transform:scale(.98);cursor:progress}
+.btn.go.busy::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--on-team) 32%,transparent) 50%,transparent 75%);
+  animation:shimmer 650ms var(--ease-io) infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.btn.go .dots{display:inline-flex;gap:4px}
+.btn.go .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dot 900ms ease-in-out infinite}
+.btn.go .dots i:nth-child(2){animation-delay:120ms}.btn.go .dots i:nth-child(3){animation-delay:240ms}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.btn.go .tick{width:20px;height:20px}
+.btn.go .tick path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 420ms 80ms var(--ease-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.btn.go.shake{animation:shake 380ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+/* chequered flag across the track card when every area is Optimal */
+.weekend > .flagwipe{position:absolute;top:-20%;bottom:-20%;left:0;width:60%;z-index:3;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(#fff 0 25%,#12161b 0 50%) 0 0/26px 26px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.weekend > .flagwipe.go{animation:wipe 1300ms var(--ease-io) forwards}
+@keyframes wipe{0%{opacity:.95;transform:translateX(-110%) skewX(-14deg)}100%{opacity:.95;transform:translateX(260%) skewX(-14deg)}}
+.weekend.won .trackname{animation:won 700ms 500ms var(--ease-out) both}
+@keyframes won{40%{transform:scale(1.04)}}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
 
@@ -353,6 +391,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -389,11 +428,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
         <svg><use href="#i-chev"/></svg>
         <select id="driverSel" aria-label="Driver"></select>
       </label>
-      <div class="namefield" id="nameWrap"><input id="carName" type="text" maxlength="24" autocomplete="off" placeholder="Driver name" aria-label="Driver name"></div>
+      <div class="namefield" id="nameWrap">
+        <input id="carName" type="text" maxlength="24" autocomplete="off" placeholder="Type a driver name" aria-label="Driver name" enterkeyhint="done">
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Team colour"></div>
+      </div>
+      <button class="btn ghost sm editbtn" id="editDriver" type="button">Edit</button>
       <span class="sp"></span>
       <button class="linkbtn" id="removeCar" type="button">Remove this driver</button>
     </div>
     <div class="sectors" id="sectors" aria-label="Last run feedback"></div>
+    <div class="flagwipe" id="flag" aria-hidden="true"></div>
     <p class="verdict" id="status" role="status"></p>
   </section>
 
@@ -412,7 +456,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <div id="fbRows"></div>
       <div class="foot dock">
         <span class="sp"></span>
-        <button class="btn go" id="findBtn" type="button">Find next setup</button>
+        <button class="btn go" id="findBtn" type="button"><span class="lbl">Find next setup</span></button>
       </div>
     </section>
   </div>
@@ -620,7 +664,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const f3=v=>Math.max(0,v).toFixed(3).replace(/^0\./,".");
 const slotName=(s,i)=>s.driver && DRIVER_TEAM[s.driver] ? s.driver : (s.name||"Driver "+(i+1));
-const slotColor=s=>s.driver && DRIVER_TEAM[s.driver] ? DRIVER_TEAM[s.driver].color : "var(--muted)";
+/* grid drivers use their team; custom drivers use the team colour picked for them */
+const TEAM_BY_NAME=Object.fromEntries(TEAMS.map(([team,color])=>[team,{team,color}]));
+const CUSTOM_COLOR="#e8132b";
+const slotTeam=s=>s.driver && DRIVER_TEAM[s.driver] ? DRIVER_TEAM[s.driver] : (s.team && TEAM_BY_NAME[s.team]) || null;
+const slotColor=s=>{ const t=slotTeam(s); return t?t.color:CUSTOM_COLOR; };
+if(!Array.isArray(state.custom)) state.custom=[];
 const lastRun=()=>{const r=cur().runs;return r.length?r[r.length-1]:null;};
 
 /* ============ Rendering ============ */
@@ -642,7 +691,7 @@ function teamInk(hex){
   return L>.25?"#14181d":"#ffffff";
 }
 function applyTeam(){
-  const s=cur(), d=s.driver && DRIVER_TEAM[s.driver];
+  const s=cur(), d=slotTeam(s);
   const root=document.documentElement.style;
   if(d){ root.setProperty("--team",d.color); root.setProperty("--on-team",teamInk(d.color)); }
   else { root.removeProperty("--team"); root.removeProperty("--on-team"); }
@@ -662,14 +711,21 @@ function renderWeekend(){
   swapTrack=false;
   $("trackSel").innerHTML=TRACKS.map((t,i)=>`<option value="${t.id}">${i+1}. ${esc(t.name)}, ${esc(t.place)}</option>`).join("");
   $("trackSel").value=s.track;
-  $("driverSel").innerHTML=`<option value="">Other driver (type a name)</option>`+TEAMS.map(([team,,ds])=>
-    `<optgroup label="${esc(team)}">${ds.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
-  $("driverSel").value=d?s.driver:"";
+  const mine=state.custom, saved=!d && mine.some(c=>c.name===s.name);
+  $("driverSel").innerHTML=`<option value="">New driver…</option>`
+    +(mine.length?`<optgroup label="Your drivers">${mine.map(c=>`<option value="c:${esc(c.name)}">${esc(c.name)}</option>`).join("")}</optgroup>`:"")
+    +TEAMS.map(([team,,ds])=>`<optgroup label="${esc(team)}">${ds.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+  $("driverSel").value=d?s.driver:saved?"c:"+s.name:"";
+  const tm=slotTeam(s);
   $("driverStripe").style.background=slotColor(s);
-  $("driverName").textContent=d?s.driver:"Other driver";
-  $("driverTeam").textContent=d?d.team:"";
-  $("nameWrap").hidden=!!d;
-  $("carName").value=s.name;
+  $("driverName").textContent=d?s.driver:(s.name||"New driver");
+  $("driverTeam").textContent=tm?tm.team:"Custom";
+  /* a saved custom driver folds its editor away until Edit is tapped */
+  $("nameWrap").hidden=!!d || (saved && editing!==s);
+  $("editDriver").hidden=!!d || !saved || editing===s;
+  if(document.activeElement!==$("carName")) $("carName").value=s.name;
+  $("swatches").innerHTML=[["","Custom red",CUSTOM_COLOR],...TEAMS.map(([team,color])=>[team,team,color])].map(([v,label,c])=>
+    `<button class="sw" type="button" role="radio" aria-checked="${(s.team||"")===v}" aria-label="${esc(label)}" title="${esc(label)}" data-team="${esc(v)}" style="--c:${c}"></button>`).join("");
   $("removeCar").hidden=$("removeCar2").hidden=state.slots.length<2;
 }
 function renderSectors(){
@@ -820,7 +876,7 @@ function renderStatus(){
     msg=`<strong>Run ${s.runs.length} logged, ${purple} of 5 Optimal.</strong> <span class="muted">The sliders show the next setup to try.</span>`;
   }
   el.innerHTML=msg;
-  $("findBtn").textContent=done?"Done: all Optimal":"Find next setup";
+  if(!busy) setLabel(done?"All Optimal":"Find next setup",false);
 }
 function recompute(){ result=solve(cur()); }
 function renderAll(){
@@ -836,27 +892,65 @@ function setParam(i,v){
   s.setup[i]=Math.max(0,Math.min(PARAMS[i].steps,v));
   updateLive(); renderCands(); renderStatus(); save();
 }
-function findSetup(){
-  const s=cur();
-  note=null;
-  if(s.fb.some(Boolean)){
-    s.runs.push({s:s.setup.slice(),fb:s.fb.slice()});
-    s.fb=[null,null,null,null,null];
-    freshSectors=true;
-  }else if(!s.runs.length){
-    note=`<strong>Tap some feedback first.</strong> <span class="muted">Pick what the driver said for at least one area.</span>`;
+let busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const easeOut=t=>1-Math.pow(1-t,4);
+function setLabel(html,animate=true){
+  $("findBtn").innerHTML=`<span class="lbl${animate&&!reduced()?" in":""}">${html}</span>`;
+}
+/* sliders glide from the old setup to the new one instead of jumping */
+function glide(from,to){
+  to.forEach((v,i)=>{
+    if(v===from[i]) return;
+    const el=$("sl"+i), val=$("val"+i), delay=i*70, dur=650;
+    el.step="any"; el.value=from[i]; sliderFill(el);
+    let t0=null;
+    const tick=now=>{
+      if(t0===null) t0=now+delay;
+      const k=Math.max(0,Math.min(1,(now-t0)/dur));
+      el.value=from[i]+(v-from[i])*easeOut(k); sliderFill(el);
+      if(k<1) requestAnimationFrame(tick);
+      else{ el.step=1; el.value=v; sliderFill(el); restart(val,"bump"); }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+async function findSetup(){
+  if(busy) return;
+  const s=cur(), btn=$("findBtn"), anim=!reduced();
+  if(!s.fb.some(Boolean)){
+    note=`<strong>Tap the driver's feedback first.</strong> <span class="muted">Pick what they said for at least one area of the setup you ran.</span>`;
+    renderStatus(); note=null;
+    if(anim) restart(btn,"shake");
+    if(navigator.vibrate) navigator.vibrate([12,40,12]);
+    return;
   }
+  busy=true;
+  if(anim){ btn.classList.add("busy"); setLabel(`Working out the next setup <span class="dots"><i></i><i></i><i></i></span>`); await sleep(520); }
+  s.runs.push({s:s.setup.slice(),fb:s.fb.slice()});
+  s.fb=[null,null,null,null,null];
+  freshSectors=true;
   recompute();
-  const last=lastRun();
-  const done=last && last.fb.every(f=>f==="o");
-  if(!done && !note && result.top.length){
-    bump=changed(result.top[0].s);
-    s.setup=result.top[0].s.slice();
-  }
+  const last=lastRun(), done=last.fb.every(f=>f==="o");
+  const from=s.setup.slice();
+  if(!done && result.top.length) s.setup=result.top[0].s.slice();
+  const to=s.setup.slice();
   renderAll();
-  note=null;
-  if(matchMedia("(max-width:899px)").matches)
-    (done||!s.runs.length ? $("status") : $("hSetup")).scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});
+  btn.classList.remove("busy");
+  if(navigator.vibrate) navigator.vibrate(done?[20,60,20,60,40]:15);
+  const mobile=matchMedia("(max-width:899px)").matches, behavior=anim?"smooth":"auto";
+  if(done){
+    setLabel(`<svg class="tick"><use href="#i-tick"/></svg>All Optimal`);
+    if(mobile) $("trackName").scrollIntoView({behavior,block:"center"});
+    if(anim){ await sleep(mobile?380:0); restart($("flag"),"go"); restart(document.querySelector(".weekend"),"won"); }
+  }else{
+    setLabel(`<svg class="tick"><use href="#i-tick"/></svg>Run ${s.runs.length} saved`);
+    if(mobile) $("hSetup").scrollIntoView({behavior,block:"start"});
+    if(anim){ await sleep(mobile?420:120); glide(from,to); }
+  }
+  await sleep(anim?1500:600);
+  busy=false;
+  setLabel(done?"All Optimal":"Find next setup");
 }
 function goTrack(slot,id){
   slot.track=id; slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id);
@@ -871,8 +965,42 @@ $("tabs").addEventListener("click",ev=>{
   renderAll();
   $("tabs").querySelector('[aria-selected="true"]').scrollIntoView({block:"nearest",inline:"nearest"});
 });
-$("carName").addEventListener("input",ev=>{ cur().name=ev.target.value; renderTabs(); save(); });
-$("driverSel").addEventListener("change",ev=>{ cur().driver=ev.target.value; renderAll(); if(!cur().driver) $("carName").focus(); });
+/* custom drivers are remembered so they can be picked again in any slot */
+function rememberCustom(s,oldName){
+  const name=(s.name||"").trim(); if(!name) return;
+  const list=state.custom, at=list.findIndex(c=>c.name===(oldName??name));
+  const entry={name,team:s.team||""};
+  if(at>=0) list[at]=entry; else if(!list.some(c=>c.name===name)) list.push(entry);
+}
+let nameBefore=null, editing=null;
+$("editDriver").addEventListener("click",()=>{ editing=cur(); renderWeekend(); $("carName").focus(); });
+$("carName").addEventListener("focus",()=>{ nameBefore=cur().name; });
+$("carName").addEventListener("input",ev=>{
+  const s=cur(); s.name=ev.target.value;
+  $("driverName").textContent=s.name||"New driver";
+  renderTabs(); save();
+});
+$("carName").addEventListener("change",()=>{
+  const s=cur(), was=state.custom.some(c=>c.name===nameBefore)?nameBefore:null;
+  s.name=s.name.trim(); rememberCustom(s,was); nameBefore=s.name;
+  renderTabs(); save();
+});
+$("carName").addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.target.blur(); if(cur().name){ editing=null; renderWeekend(); } } });
+$("swatches").addEventListener("click",ev=>{
+  const b=ev.target.closest(".sw"); if(!b) return;
+  const s=cur(); s.team=b.dataset.team;
+  if(state.custom.some(c=>c.name===s.name)) rememberCustom(s);
+  renderAll();
+});
+$("driverSel").addEventListener("change",ev=>{
+  const s=cur(), v=ev.target.value;
+  if(v.startsWith("c:")){ const c=state.custom.find(c=>c.name===v.slice(2)); s.driver=""; s.name=c.name; s.team=c.team; }
+  else if(v){ s.driver=v; }
+  else { s.driver=""; s.name=""; s.team=""; }
+  editing=v?null:s;   // a new driver keeps its editor open until Enter
+  renderAll();
+  if(!v) $("carName").focus();
+});
 $("trackSel").addEventListener("change",ev=>{
   const s=cur();
   if(s.runs.length && !confirm("Changing track clears this driver's practice runs. Continue?")){ ev.target.value=s.track; return; }

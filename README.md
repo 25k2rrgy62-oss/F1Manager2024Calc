@@ -6,7 +6,7 @@ It is one static page (`index.html`). There is no server and no account, and it 
 
 ## How to use it
 
-1. Tap the big track name to pick the track, and pick the driver under it. **Next track** moves every driver on that track to the next round. Drivers are the 2024 grid, grouped by team; choose **Other driver** to type a name.
+1. Tap the big track name to pick the track, and pick the driver under it. **Next track** moves every driver on that track to the next round. Drivers are the 2024 grid, grouped by team. To add your own, choose **New driver…**, type a name and tap a team colour; custom drivers are remembered under **Your drivers** for any slot, and **Edit** renames them.
 2. The sliders start on the base setup for that track (the small notch on each slider marks it). Put the same values on the car in the game.
 3. Run a practice stint. For each of Oversteer, Braking, Cornering, Traction and Straights, tap what the driver said: **Optimal**, **Great**, **Good** or **Bad**. Leave an area blank if the driver hasn't rated it yet.
 4. Press **Find next setup**. The run is saved and the sliders move to the next setup to try.
