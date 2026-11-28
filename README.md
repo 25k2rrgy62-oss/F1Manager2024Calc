@@ -6,11 +6,11 @@ It is one static page (`index.html`). There is no server and no account, and it 
 
 ## How to use it
 
-1. Tap the big track name to pick the track, and pick the driver under it. **Next track** moves every driver on that track to the next round. Drivers are the 2024 grid, grouped by team. To add your own, choose **New driver…** and type a name. The **Team** picker next to it sets the team for any driver: one of the 2024 teams, or **New team…** to make your own with a name and colour. Your drivers and teams are remembered for every slot, and **Edit** renames them or changes the colour.
+1. Tap the big track name to pick the track, and pick the driver under it. All drivers share the track, like a real race weekend. **Next track** moves everyone to the next round. Each driver's runs are remembered per track, so going back to a track picks up where you left off. Drivers are the 2024 grid, grouped by team. To add your own, choose **New driver…** and type a name. The **Team** picker next to it sets the team for any driver: one of the 2024 teams, or **New team…** to make your own with a name and colour. Your drivers and teams are remembered for every slot, and **Edit** renames them or changes the colour.
 2. The sliders start on the base setup for that track (the small notch on each slider marks it). Put the same values on the car in the game.
 3. Run a practice stint. For each of Oversteer, Braking, Cornering, Traction and Straights, tap what the driver said: **Optimal**, **Great**, **Good** or **Bad**. Leave an area blank if the driver hasn't rated it yet.
 4. Press **Find next setup** (under the feedback). The run is saved and the sliders move to the next setup to try. A **Changes for run N** checklist at the top of the Setup panel lists each setting to change, how many clicks and which way; tick them off as you set them in the game.
-5. Repeat until all five areas are Optimal. The bar at the bottom shows how many of the 1,012,095 possible setups are still left.
+5. Repeat until all five areas are Optimal. **Clear all** (next to Driver feedback) wipes this driver's feedback and runs at the current track and goes back to the base setup. The bar at the bottom shows how many of the 1,012,095 possible setups are still left.
 
 Each driver has its own tab with its own track, setup and runs. The page takes on the selected driver's team colour, and feedback uses timing-screen colours: purple Optimal, green Great, yellow Good, red Bad. Everything is saved in your browser. The page has no ads and no tracking. It is built for phones first, has light and dark modes (it follows your phone's setting until you tap the sun/moon button), and can be added to your home screen with its own icon.
 

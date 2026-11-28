@@ -536,7 +536,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     </section>
 
     <section class="panel" aria-labelledby="hFb">
-      <div class="phead"><h2 id="hFb">Driver feedback</h2><span class="sp"></span><p>What the driver said after the stint</p></div>
+      <div class="phead"><h2 id="hFb">Driver feedback</h2><span class="sp"></span><p>What the driver said after the stint</p><button class="btn ghost sm" id="clearAll" type="button">Clear all</button></div>
       <div id="fbRows"></div>
       <div class="foot dock">
         <div class="left" id="left" aria-live="polite">
@@ -555,7 +555,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <div id="cands"></div>
     </section>
     <section class="panel" aria-labelledby="hRuns">
-      <div class="phead"><h2 id="hRuns">Practice runs</h2><span class="sp"></span><button class="btn ghost sm" id="clearRuns" type="button">Clear runs</button></div>
+      <div class="phead"><h2 id="hRuns">Practice runs</h2></div>
       <div id="runs"></div>
     </section>
   </div>
@@ -861,7 +861,7 @@ function renderChanges(){
   const diffs=last?PARAMS.map((p,i)=>({i,p,from:last.s[i],to:s.setup[i]})).filter(d=>d.from!==d.to):[];
   el.hidden=!diffs.length;
   if(!diffs.length) return;
-  const key=state.active+"|"+s.runs.length+"|"+s.setup.join();
+  const key=state.active+"|"+s.track+"|"+s.runs.length+"|"+s.setup.join();
   if(key!==tickedFor){ ticked=new Set(); tickedFor=key; }
   const n=diffs.length, left=diffs.filter(d=>!ticked.has(d.i)).length;
   el.innerHTML=`<div class="ch-head"><strong>Changes for run ${s.runs.length+1}</strong><span>${left?`${left} of ${n} to do`:"All set"}</span></div>`
@@ -974,7 +974,6 @@ function renderCands(){
 }
 function renderRuns(){
   const s=cur();
-  $("clearRuns").hidden=!s.runs.length;
   if(!s.runs.length){ $("runs").innerHTML=`<p class="empty">No runs yet. Run the base setup, tap what the driver said, and press Find next setup.</p>`; return; }
   const acts=i=>`<button class="btn ghost sm" type="button" data-loadrun="${i}">Load</button>
           <button class="btn ghost sm" type="button" data-delrun="${i}" aria-label="Delete run ${i+1}">Delete</button>`;
@@ -1111,8 +1110,24 @@ async function findSetup(){
   busy=false;
   setLabel(done?"All Optimal":"Find next setup");
 }
+/* Each driver keeps their own runs for every track. Leaving a track tucks
+   its runs away; coming back restores them, so tracks never mix. */
 function goTrack(slot,id){
-  slot.track=id; slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id);
+  if(slot.track===id) return;
+  slot.saved=slot.saved||{};
+  const touched=slot.runs.length || slot.fb.some(Boolean) || preset(slot.track).some((v,j)=>v!==slot.setup[j]);
+  if(touched) slot.saved[slot.track]={setup:slot.setup,fb:slot.fb,runs:slot.runs};
+  else delete slot.saved[slot.track];
+  const r=slot.saved[id]; delete slot.saved[id];
+  slot.track=id;
+  if(r){ slot.setup=r.setup; slot.fb=r.fb; slot.runs=r.runs; }
+  else { slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id); }
+}
+/* the race weekend is shared: every driver is at the same track */
+function setTrackAll(id){
+  state.slots.forEach(x=>goTrack(x,id));
+  shownCount=null; swapTrack=true; teamDraft=null;
+  renderAll();
 }
 
 $("tabs").addEventListener("click",ev=>{
@@ -1230,19 +1245,11 @@ $("driverSel").addEventListener("change",ev=>{
   renderAll();
   if(!v) $("carName").focus();
 });
-$("trackSel").addEventListener("change",ev=>{
-  const s=cur();
-  if(s.runs.length && !confirm("Changing track clears this driver's practice runs. Continue?")){ ev.target.value=s.track; return; }
-  goTrack(s,ev.target.value); swapTrack=true;
-  renderAll();
-});
+$("trackSel").addEventListener("change",ev=>setTrackAll(ev.target.value));
 /* next race weekend: every driver on this track moves on together */
 $("nextTrack").addEventListener("click",()=>{
-  const from=cur().track, i=TRACKS.findIndex(t=>t.id===from), next=TRACKS[(i+1)%TRACKS.length];
-  const group=state.slots.filter(s=>s.track===from);
-  if(group.some(s=>s.runs.length) && !confirm(`Move to ${next.name}? This clears the practice runs from ${TRACK[from].name}.`)) return;
-  group.forEach(s=>goTrack(s,next.id)); swapTrack=true;
-  renderAll();
+  const i=TRACKS.findIndex(t=>t.id===cur().track);
+  setTrackAll(TRACKS[(i+1)%TRACKS.length].id);
 });
 function removeSlot(){
   if(state.slots.length<2 || !confirm(`Remove ${slotName(cur(),state.active)} and their runs?`)) return;
@@ -1290,11 +1297,16 @@ $("runs").addEventListener("click",ev=>{
   else if(b.dataset.delrun!==undefined){ s.runs.splice(+b.dataset.delrun,1); }
   renderAll();
 });
-$("clearRuns").addEventListener("click",()=>{
-  const s=cur();
-  if(!s.runs.length || !confirm("Clear all practice runs for this driver?")) return;
-  s.runs=[]; s.fb=[null,null,null,null,null]; s.setup=preset(s.track);
+/* Clear all: this driver's feedback and runs at this track, back to the base setup */
+$("clearAll").addEventListener("click",()=>{
+  const s=cur(), name=slotName(s,state.active), where=TRACK[s.track].name;
+  if(s.runs.length && !confirm(`Clear all feedback and practice runs for ${name} at ${where}? The sliders go back to the base setup.`)) return;
+  const base=preset(s.track);
+  bump=changed(base);
+  s.runs=[]; s.fb=[null,null,null,null,null]; s.setup=base;
+  shownCount=null; note=null;
   renderAll();
+  if(navigator.vibrate) navigator.vibrate(10);
 });
 
 /* ---------- Light / dark ---------- */
@@ -1313,6 +1325,7 @@ $("themeBtn").addEventListener("click",()=>{
 });
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme);
 
+{ const T=cur().track; state.slots.forEach(x=>goTrack(x,T)); }
 applyTheme();
 renderAll();
 window.F1M={PARAMS,STATS,TRACKS,effects,solve,preset,feasible};
