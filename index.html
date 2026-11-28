@@ -427,7 +427,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .delta b{font-weight:750}
 .same{font-size:13px;color:var(--muted)}
 .basev{font-size:13px;color:var(--muted);margin-left:auto}
-.ghost{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 55%,transparent);
+.lastmark{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 55%,transparent);
   pointer-events:none;left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
@@ -898,7 +898,7 @@ function renderSetup(){
         <button class="step" type="button" data-step="-1" data-i="${i}" aria-label="${p.name} down one step"><svg><use href="#i-minus"/></svg></button>
         <div class="track">
           <span class="notch" style="--at:${base[i]/p.steps}" title="Base setup"></span>
-          <span class="ghost" id="gh${i}" title="Last run" hidden></span>
+          <span class="lastmark" id="gh${i}" title="Last run" hidden></span>
           <input id="sl${i}" type="range" min="0" max="${p.steps}" step="1" value="${s.setup[i]}" data-i="${i}">
         </div>
         <button class="step" type="button" data-step="1" data-i="${i}" aria-label="${p.name} up one step"><svg><use href="#i-plus"/></svg></button>
