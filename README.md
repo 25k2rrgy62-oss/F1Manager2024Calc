@@ -6,13 +6,13 @@ It is one static page (`index.html`). There is no server and no account, and it 
 
 ## How to use it
 
-1. Pick the track and the driver from the drop-downs. **Next →** beside the track moves every slot on that track to the next round. Drivers are the 2024 grid, grouped by team; choose **Custom name…** to type your own.
-2. The **Base setup** card shows the starting setup for that track, and the sliders are already on it. Put the same values on the car in the game.
+1. Pick the track and the driver from the drop-downs. **Next track** moves every driver on that track to the next round. Drivers are the 2024 grid, grouped by team; choose **Other driver** to type a name.
+2. The sliders start on the base setup for that track (the small notch on each slider marks it). Put the same values on the car in the game.
 3. Run a practice stint. For each of Oversteer, Braking, Cornering, Traction and Straights, tap what the driver said: **Optimal**, **Great**, **Good** or **Bad**. Leave an area blank if the driver hasn't rated it yet.
-4. Press **Find setup**. The run is saved and the sliders move to the next setup to try.
+4. Press **Find next setup**. The run is saved and the sliders move to the next setup to try.
 5. Repeat until all five areas are Optimal.
 
-Each driver slot has its own tab with its own track, setup and runs. Everything is saved in your browser. The page has no ads and no tracking, and it is laid out for phones as well as desktop.
+Each driver has its own tab with its own track, setup and runs. The page takes on the selected driver's team colour, and feedback uses timing-screen colours: purple Optimal, green Great, yellow Good, red Bad. Everything is saved in your browser. The page has no ads and no tracking, and it is laid out for phones as well as desktop.
 
 ## How it works
 

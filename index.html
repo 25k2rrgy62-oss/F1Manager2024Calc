@@ -2,246 +2,323 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>F1 Manager 2024 Setup Calculator</title>
-<meta name="description" content="Car setup calculator for F1 Manager 2024. Enter driver feedback, get the next setup to try.">
-<meta name="theme-color" content="#0b0d12">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>F1 Manager 2024 Setup Sheet</title>
+<meta name="description" content="Car setup calculator for F1 Manager 2024. Run the base setup, enter the driver's feedback, and get the next setup to try.">
+<meta name="theme-color" content="#1c2128">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
 <style>
+/* ---------- Tokens ----------
+   Ground/sheet: graphite pit-wall screen. Feedback uses timing-screen colours.
+   --team is set from the selected driver, so the accent follows the car. */
 :root{
-  --bg:#0b0d12; --panel:#141821; --panel2:#1c212c; --line:#283040; --text:#e9ecf2; --muted:#8e96a6;
-  --accent:#ff2d2d; --accent-fg:#fff; --focus:#6aa8ff;
-  --opt:#b388ff; --great:#34d27b; --good:#f2c230; --bad:#ff5a5f; --chip-fg:#0b0d12;
-  --window:rgba(106,168,255,.38); --track:#232a37;
+  --ground:#1c2128; --sheet:#242a33; --sheet-2:#2d343e; --rule:#3a424e;
+  --ink:#eef1f5; --muted:#9aa4b2;
+  --purple:#b678ff; --green:#33d17f; --yellow:#ffd23f; --red:#ff5d5d; --on-timing:#14181d;
+  --band:rgba(182,120,255,.35);
+  --team:#c9d1dc; --on-team:#14181d;
+  --r-lg:14px; --r-sm:8px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --cond:"Saira",system-ui,sans-serif;
+  color-scheme:dark;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#f2f3f6; --panel:#ffffff; --panel2:#eef0f4; --line:#d6dae2; --text:#14171d; --muted:#5d6573;
-    --accent:#d90f0f; --focus:#1d5fd1;
-    --opt:#7c3aed; --great:#15803d; --good:#a16207; --bad:#dc2626; --chip-fg:#fff;
-    --window:rgba(29,95,209,.30); --track:#e1e4ea;
+    --ground:#e8ecf0; --sheet:#ffffff; --sheet-2:#f1f3f6; --rule:#d4dae1;
+    --ink:#12171d; --muted:#5b6573;
+    --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
+    --band:rgba(123,53,232,.25);
+    color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#f2f3f6; --panel:#ffffff; --panel2:#eef0f4; --line:#d6dae2; --text:#14171d; --muted:#5d6573;
-  --accent:#d90f0f; --focus:#1d5fd1;
-  --opt:#7c3aed; --great:#15803d; --good:#a16207; --bad:#dc2626; --chip-fg:#fff;
-  --window:rgba(29,95,209,.30); --track:#e1e4ea;
+  --ground:#e8ecf0; --sheet:#ffffff; --sheet-2:#f1f3f6; --rule:#d4dae1;
+  --ink:#12171d; --muted:#5b6573;
+  --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
+  --band:rgba(123,53,232,.25);
+  color-scheme:light;
 }
+
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer}
-/* iOS: no double-tap zoom on rapid taps (pinch zoom still works), no zoom when focusing a field */
-html{touch-action:manipulation}
-button,select,input,.tab,.chip{touch-action:manipulation}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font:400 15px/1.5 var(--cond);font-variation-settings:"wdth" 100}
+button,select,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 select,input[type=text]{font-size:16px}
-button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:2px solid var(--team);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
+.cond{font-stretch:75%;font-variation-settings:"wdth" 75}
 
-.wrap{max-width:1160px;margin:0 auto;padding:0 16px 40px}
-header{display:flex;align-items:center;gap:12px;padding:18px 0 14px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;margin:0}
-.logo b{background:var(--accent);color:var(--accent-fg);border-radius:6px;padding:1px 8px;font-style:italic;font-weight:900}
-.logo span{color:var(--muted);font-weight:600}
-header .sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 14px;font-weight:600;min-height:40px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 48px}
+
+/* ---------- Header ---------- */
+.top{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
+.mark{display:flex;align-items:baseline;gap:10px;margin:0;font-size:15px;font-weight:500;color:var(--muted)}
+.mark strong{color:var(--ink);font-size:20px;font-weight:750;letter-spacing:-.01em;font-variation-settings:"wdth" 80}
+.top .sp{flex:1}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rule);background:var(--sheet-2);
+  border-radius:var(--r-sm);padding:8px 14px;min-height:40px;font-weight:600;
+  transition:transform 160ms var(--ease-out),border-color 150ms ease,background-color 150ms ease}
 .btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.btn.primary:hover{filter:brightness(1.1)}
-.btn.quiet{background:transparent}
-.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:14px}
+.btn.go{background:var(--team);border-color:var(--team);color:var(--on-team);font-weight:700;font-size:16px;padding:10px 20px}
+.btn.go:hover{filter:brightness(1.08)}
 
-/* car tabs */
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
-.tab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
-.tab:hover{color:var(--text)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+/* ---------- Driver tabs ---------- */
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:10px 12px;border-radius:var(--r-sm) var(--r-sm) 0 0;
+  font-weight:600;color:var(--muted);white-space:nowrap;transition:color 150ms ease,background-color 150ms ease}
+.tab:hover{color:var(--ink)}
+.tab i{width:4px;height:16px;border-radius:2px;flex-shrink:0}
+.tab[aria-selected="true"]{background:var(--sheet);color:var(--ink)}
+.tab.add{font-weight:500}
 
-/* session bar */
-.session{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 0}
-.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1 1 200px;min-width:0;max-width:340px}
-.field select,.field input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;color:var(--text);width:100%}
-.session .sp{flex:1 1 0}
+/* ---------- Weekend header (the hero) ---------- */
+.weekend{background:var(--sheet);border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);border-top:4px solid var(--team);
+  padding:18px 20px 20px;display:grid;gap:18px 28px;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}
+.where{min-width:0}
+.round{font-weight:600;color:var(--muted);font-size:14px}
+.trackname{margin:0;font-size:clamp(40px,7vw,76px);line-height:.92;font-weight:800;letter-spacing:-.02em;
+  font-variation-settings:"wdth" 62.5;text-transform:uppercase;overflow-wrap:anywhere}
+.country{font-size:17px;font-weight:600;margin-top:6px}
+.who{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600}
+.who i{width:4px;height:18px;border-radius:2px}
+.pickers{display:grid;gap:10px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.field select,.field input{background:var(--sheet-2);border:1px solid var(--rule);border-radius:var(--r-sm);padding:8px 10px;min-height:44px;color:var(--ink);width:100%;min-width:0;font-weight:600}
 .trackrow{display:flex;gap:8px}
 .trackrow select{flex:1;min-width:0}
-.trackrow .btn{white-space:nowrap;color:var(--text);font-size:15px}
-.field:has(.trackrow){max-width:440px;flex-basis:300px}
-.tab i,.who i{display:inline-block;width:4px;height:14px;border-radius:2px;margin-right:8px;vertical-align:-2px}
-.base{margin:0 0 16px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.base .vals{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700}
-.base .vals small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-.base .sp{flex:1}
+.lblrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.linkbtn{border:0;background:none;padding:0;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.linkbtn:hover{color:var(--ink)}
 
-.grid{display:grid;gap:16px;grid-template-columns:1fr}
-@media (min-width:920px){.grid{grid-template-columns:1fr 1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
-.panel > h2{display:flex;align-items:center;gap:8px;margin:0;padding:12px 16px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
-.panel > h2 .sp{flex:1}
-.panel > h2 .hint{text-transform:none;letter-spacing:0;font-weight:400}
-.rowi{padding:12px 16px;border-bottom:1px solid var(--line)}
-.rowi:last-of-type{border-bottom:0}
-.rowhead{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
-.rowhead .name{font-weight:650}
+/* sector strip: last run's feedback, read like mini-sectors on a timing screen */
+.sectors{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.sector{background:var(--sheet-2);border-radius:4px;padding:8px 10px 9px;min-width:0;transition:background-color 250ms ease,color 250ms ease}
+.sector b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sector span{display:block;font-size:20px;font-weight:750;line-height:1.1;font-variation-settings:"wdth" 75}
+.sector[data-f]{color:var(--on-timing)}
+.sector[data-f="o"]{background:var(--purple)} .sector[data-f="g"]{background:var(--green)}
+.sector[data-f="d"]{background:var(--yellow)} .sector[data-f="b"]{background:var(--red)}
+.sector:not([data-f]) span{color:var(--muted)}
+.verdict{grid-column:1/-1;margin:-6px 0 0;font-size:15px}
+.verdict strong{font-weight:700}
+.verdict.done strong{color:var(--purple)}
+
+/* ---------- Work area ---------- */
+.grid{display:grid;gap:16px;grid-template-columns:1fr;margin-top:16px}
+@media (min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.panel{background:var(--sheet);border-radius:var(--r-lg);min-width:0}
+.phead{display:flex;align-items:baseline;gap:10px;padding:16px 18px 6px}
+.phead h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.phead .sp{flex:1}
+.phead p{margin:0;font-size:14px;color:var(--muted)}
+.row{padding:12px 18px;border-top:1px solid var(--rule)}
+.phead + div > .row:first-child{border-top:0}
+.rowhead{display:flex;align-items:baseline;gap:8px}
+.rowhead .name{font-weight:600}
 .rowhead .sp{flex:1}
-.rowhead .val{font-weight:700;font-size:17px}
-.rowhead .prev{font-size:12px;color:var(--muted)}
-.rowhead .prev.changed{color:var(--focus)}
+.value{font-size:26px;font-weight:700;line-height:1;font-variation-settings:"wdth" 75;border-radius:4px;padding:2px 4px;margin-right:-4px}
+.value.flash{animation:flash 900ms var(--ease-out)}
+@keyframes flash{from{background:var(--team);color:var(--on-team)}to{background:transparent}}
+.meta{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:2px}
+.meta .off{color:var(--ink);font-weight:600}
 
-/* setup slider */
-.slide{display:flex;align-items:center;gap:8px}
-.slide input[type=range]{flex:1;min-width:0;height:28px;accent-color:var(--accent)}
-.step{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:18px;line-height:1;font-weight:600}
+/* custom range so the base-setup notch lines up exactly with the thumb */
+.slide{display:flex;align-items:center;gap:10px;margin-top:8px}
+.track{position:relative;flex:1;min-width:0;height:36px;--thumb:24px}
+.track input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer}
+.track input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
+.track input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-9px;border-radius:50%;background:var(--ink);border:4px solid var(--sheet);box-shadow:0 0 0 1px var(--rule)}
+.track input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid var(--sheet);box-shadow:0 0 0 1px var(--rule)}
+.notch{position:absolute;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:var(--muted);border-radius:1px;pointer-events:none;
+  left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
+.step{width:40px;height:40px;flex-shrink:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet-2);font-size:20px;line-height:1;font-weight:600;
+  transition:transform 160ms var(--ease-out),border-color 150ms ease}
 .step:hover{border-color:var(--muted)}
+.step:active{transform:scale(.92)}
+.step:disabled{opacity:.35;cursor:default;transform:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--rule)}
+.foot .sp{flex:1}
 
 /* feedback */
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.chip{border:1px solid var(--line);background:var(--panel2);border-radius:8px;min-height:36px;padding:4px 2px;font-weight:650;font-size:13px}
-.chip:hover{border-color:var(--muted)}
-.chip[aria-pressed="true"]{color:var(--chip-fg)}
-.chip[data-f="o"][aria-pressed="true"]{background:var(--opt);border-color:var(--opt)}
-.chip[data-f="g"][aria-pressed="true"]{background:var(--great);border-color:var(--great)}
-.chip[data-f="d"][aria-pressed="true"]{background:var(--good);border-color:var(--good)}
-.chip[data-f="b"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad)}
-.bar{position:relative;height:8px;border-radius:4px;background:var(--track);margin-top:12px}
-.bar .win{position:absolute;top:0;bottom:0;background:var(--window);border-radius:4px;min-width:3px}
-.bar .mark{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--text)}
-.barnote{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}
-.barnote .warn{color:var(--bad)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--sheet-2);padding:4px;border-radius:10px}
+.chip{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:7px;min-height:38px;padding:4px 2px;
+  font-weight:600;font-size:14px;color:var(--muted);transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.chip:hover{color:var(--ink)}
+.chip:active{transform:scale(.96)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
+.chip[data-f="o"]{--c:var(--purple)} .chip[data-f="g"]{--c:var(--green)} .chip[data-f="d"]{--c:var(--yellow)} .chip[data-f="b"]{--c:var(--red)}
+.chip[aria-pressed="true"]{background:var(--c);color:var(--on-timing)}
+.chip[aria-pressed="true"]::before{background:currentColor;opacity:.5}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--rule);margin-top:14px}
+.bar .win{position:absolute;top:0;bottom:0;background:var(--band);border-radius:3px;min-width:3px}
+.bar .pin{position:absolute;top:-5px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
+.barnote{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:6px}
+.barnote .warn{color:var(--red);font-weight:600}
+.count{font-size:14px;color:var(--muted)}
 
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
-.actions .sp{flex:1}
-.status{margin:16px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-.status.done{border-color:var(--opt)}
-.status strong{font-weight:700}
-
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* ---------- Tables ---------- */
+.stack{display:grid;gap:16px;margin-top:16px}
+.tablewrap{overflow-x:auto;padding:0 6px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--rule)}
 tbody tr:last-child td{border-bottom:0}
 th:first-child,td:first-child{text-align:left}
-td.sep,th.sep{border-left:1px solid var(--line)}
-td.diff{color:var(--focus);font-weight:700}
-.pill{display:inline-block;min-width:62px;text-align:center;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;color:var(--chip-fg)}
-.pill.o{background:var(--opt)} .pill.g{background:var(--great)} .pill.d{background:var(--good)} .pill.b{background:var(--bad)}
-.pill.n{background:transparent;color:var(--muted);font-weight:400}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--muted);vertical-align:1px}
-.dot.in{background:var(--great)}
+td.v{font-weight:600;font-variation-settings:"wdth" 80}
+td.diff{color:var(--team);font-weight:750}
+td.split,th.split{border-left:1px solid var(--rule)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--rule);vertical-align:1px}
+.dot.in{background:var(--purple)}
+.tag{display:inline-block;min-width:64px;text-align:center;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:700;color:var(--on-timing)}
+.tag.o{background:var(--purple)} .tag.g{background:var(--green)} .tag.d{background:var(--yellow)} .tag.b{background:var(--red)}
+.tag.n{background:transparent;color:var(--muted);font-weight:400}
+.oncar{color:var(--muted);font-size:14px}
+.empty{padding:6px 18px 18px;color:var(--muted)}
 .only-sm{display:none}
-.runcard{padding:12px 16px;border-bottom:1px solid var(--line)}
-.runcard:last-child{border-bottom:0}
-.runcard .top{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.runcard .top strong{flex:1}
-.runcard .vals{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-weight:700;margin-bottom:8px}
-.runcard .vals small,.runcard .fbs small{display:block;font-weight:400;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.runcard .fbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.runcard .fbs .pill{width:auto;min-width:0;display:block;font-size:11px;padding:3px 0}
-.empty{padding:20px 16px;color:var(--muted);font-size:14px}
-.stack{display:grid;gap:16px;margin-top:16px}
-details.help{margin-top:16px;color:var(--muted);font-size:14px}
-details.help summary{cursor:pointer;color:var(--text);font-weight:600;padding:6px 0}
-details.help ol{margin:8px 0;padding-left:20px}
-details.help li{margin:4px 0}
-footer{margin-top:28px;font-size:12px;color:var(--muted)}
+.runcard{padding:12px 18px;border-top:1px solid var(--rule)}
+.runcard .rt{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.runcard .rt strong{flex:1}
+.runcard .vals,.runcard .fbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.runcard .vals{font-weight:700;font-size:17px;font-variation-settings:"wdth" 75;margin-bottom:8px}
+.runcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
+.runcard .tag{display:block;min-width:0;padding:3px 0;font-size:12px}
+
+/* ---------- Help / footer ---------- */
+details.help{margin-top:20px;max-width:65ch}
+details.help summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
+details.help ol{padding-left:20px;margin:8px 0}
+details.help li{margin:6px 0}
+details.help p{color:var(--muted)}
+footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
 footer a{color:inherit}
+
+/* ---------- Phone ---------- */
+@media (max-width:899px){
+  .weekend{grid-template-columns:1fr;padding:16px 16px 18px;gap:14px}
+  .who{display:none}
+  .country{margin-top:2px}
+}
 @media (max-width:640px){
-  .wrap{padding:0 12px 96px}
-  .logo span{display:none}
-  .field{max-width:none;flex-basis:100%}
-  .chip{font-size:13px;min-height:44px}
+  .wrap{padding:0 12px calc(112px + env(safe-area-inset-bottom))}
+  .mark span{display:none}
+  .phead p{display:none}
+  .row,.phead,.foot{padding-left:14px;padding-right:14px}
+  .sector{padding:7px 6px 8px}
+  .sector b{font-size:11px}
+  .sector span{font-size:16px}
+  .chip{min-height:44px;font-size:14px}
+  .chip::before{display:none}
   .step{width:44px;height:44px}
-  .slide input[type=range]{height:44px}
-  .btn{min-height:44px}
-  .btn.sm{min-height:36px}
+  .track{height:44px}
   th,td{padding:8px 6px}
   .hide-sm{display:none}
   .only-sm{display:block}
-  /* Find setup stays reachable while scrolling */
-  .findbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-radius:0}
-  .findbar .btn{flex:1}
-  .findbar #possible{flex-basis:100%;font-size:12px;text-align:center}
-  .findbar .sp{display:none}
+  .tablewrap{padding:0 0 4px}
+  /* Find next setup stays under the thumb while scrolling */
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sheet);border-top:1px solid var(--rule);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  .dock .btn.go{flex:1}
+  .dock .count{flex-basis:100%;text-align:center;font-size:13px;order:-1}
+  .dock .sp{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1 class="logo"><b>F1M24</b> Setup Calculator <span>· F1 Manager 2024</span></h1>
+  <header class="top">
+    <h1 class="mark"><strong>Setup sheet</strong><span>F1 Manager 2024</span></h1>
     <div class="sp"></div>
-    <button class="btn quiet sm" id="themeBtn" type="button">Theme</button>
+    <button class="btn ghost sm" id="themeBtn" type="button">Light mode</button>
   </header>
 
-  <div class="tabs" id="tabs" role="tablist" aria-label="Driver slots"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Drivers"></nav>
 
-  <div class="session">
-    <div class="field">
-      <label for="trackSel">Track</label>
-      <div class="trackrow">
-        <select id="trackSel"></select>
-        <button class="btn" id="nextTrack" type="button">Next →</button>
-      </div>
+  <section class="weekend" aria-labelledby="trackName">
+    <div class="where">
+      <div class="round" id="roundNo"></div>
+      <h2 class="trackname" id="trackName"></h2>
+      <div class="country" id="country"></div>
+      <div class="who" id="who"></div>
     </div>
-    <label class="field">Driver
-      <select id="driverSel"></select>
-    </label>
-    <label class="field" id="nameWrap">Custom name
-      <input id="carName" type="text" maxlength="24" autocomplete="off" placeholder="Name this slot">
-    </label>
-    <div class="sp"></div>
-    <button class="btn quiet" id="removeCar" type="button">Remove slot</button>
-  </div>
-
-  <div class="base" id="base"></div>
+    <div class="pickers">
+      <div class="field">
+        <label for="trackSel">Track</label>
+        <div class="trackrow">
+          <select id="trackSel"></select>
+          <button class="btn" id="nextTrack" type="button">Next track</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="lblrow"><label for="driverSel">Driver</label><button class="linkbtn" id="removeCar" type="button">Remove this driver</button></div>
+        <select id="driverSel"></select>
+      </div>
+      <label class="field" id="nameWrap">Name for this slot
+        <input id="carName" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Bearman">
+      </label>
+    </div>
+    <div class="sectors" id="sectors" aria-label="Last run feedback"></div>
+    <p class="verdict" id="status" role="status"></p>
+  </section>
 
   <div class="grid">
     <section class="panel" aria-labelledby="hSetup">
-      <h2 id="hSetup">Setup <span class="sp"></span><span class="hint">what the car is running</span></h2>
+      <div class="phead"><h2 id="hSetup">Setup</h2><span class="sp"></span><p>Put these values on the car</p></div>
       <div id="setupRows"></div>
-      <div class="actions">
+      <div class="foot">
         <button class="btn" id="presetBtn" type="button">Load base setup</button>
-        <button class="btn quiet" id="lastBtn" type="button">Back to last run</button>
+        <button class="btn ghost" id="lastBtn" type="button">Back to last run</button>
       </div>
     </section>
 
     <section class="panel" aria-labelledby="hFb">
-      <h2 id="hFb">Driver feedback <span class="sp"></span><span class="hint">for the setup you ran</span></h2>
+      <div class="phead"><h2 id="hFb">Driver feedback</h2><span class="sp"></span><p>What the driver said after the stint</p></div>
       <div id="fbRows"></div>
-      <div class="actions findbar">
-        <span class="muted num" id="possible"></span>
+      <div class="foot dock">
+        <span class="count num" id="possible"></span>
         <span class="sp"></span>
-        <button class="btn primary" id="findBtn" type="button">Find setup →</button>
+        <button class="btn go" id="findBtn" type="button">Find next setup</button>
       </div>
     </section>
   </div>
 
-  <div class="status" id="status" role="status"></div>
-
   <div class="stack">
     <section class="panel" aria-labelledby="hCand">
-      <h2 id="hCand">Suggested setups</h2>
+      <div class="phead"><h2 id="hCand">Other setups worth trying</h2></div>
       <div class="tablewrap" id="cands"></div>
     </section>
     <section class="panel" aria-labelledby="hRuns">
-      <h2 id="hRuns">Practice runs <span class="sp"></span><button class="btn quiet sm" id="clearRuns" type="button">Clear runs</button></h2>
-      <div class="tablewrap" id="runs"></div>
+      <div class="phead"><h2 id="hRuns">Practice runs</h2><span class="sp"></span><button class="btn ghost sm" id="clearRuns" type="button">Clear runs</button></div>
+      <div id="runs"></div>
     </section>
   </div>
 
   <details class="help">
     <summary>How to use it</summary>
     <ol>
-      <li>Pick the track and the driver. The sliders jump to the base setup for that track. Put the same values on the car in the game.</li>
-      <li>Run a practice stint, then tap what the driver said for each of the five areas.</li>
-      <li>Press <strong>Find setup</strong>. The run is saved and the sliders move to the next setup to try.</li>
-      <li>Repeat until every area is Optimal. Areas the driver hasn't rated yet can be left blank.</li>
+      <li>Pick the track and the driver. The sliders start on the base setup for that track. Put the same values on the car in the game.</li>
+      <li>Run a practice stint, then tap what the driver said for each of the five areas. Leave an area blank if the driver didn't rate it.</li>
+      <li>Press <strong>Find next setup</strong>. The run is saved and the sliders move to the next setup to try.</li>
+      <li>Repeat until every area is purple (Optimal).</li>
     </ol>
-    <p>The blue band on each feedback bar is where that driver's ideal can still be. The marker is where the current setup sits. Each run shrinks the band.</p>
+    <p>The shaded band on each feedback bar is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. The small notch on each slider marks the base setup.</p>
   </details>
 
   <footer>
@@ -427,47 +504,85 @@ const slotColor=s=>s.driver && DRIVER_TEAM[s.driver] ? DRIVER_TEAM[s.driver].col
 const lastRun=()=>{const r=cur().runs;return r.length?r[r.length-1]:null;};
 
 /* ============ Rendering ============ */
+const SHORT = ["Oversteer","Braking","Cornering","Traction","Straights"];
+const TINY = ["Over","Brake","Corner","Tract","Straight"];
+let flashNext=null;   // setup indices to highlight after Find next setup
+
+/* accent follows the selected driver's team colour */
+function teamInk(hex){
+  const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});
+  const L=.2126*c[0]+.7152*c[1]+.0722*c[2];
+  return L>.25?"#14181d":"#ffffff";
+}
+function applyTeam(){
+  const s=cur(), d=s.driver && DRIVER_TEAM[s.driver];
+  const root=document.documentElement.style;
+  if(d){ root.setProperty("--team",d.color); root.setProperty("--on-team",teamInk(d.color)); }
+  else { root.removeProperty("--team"); root.removeProperty("--on-team"); }
+}
 function renderTabs(){
   $("tabs").innerHTML=state.slots.map((s,i)=>
     `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" data-i="${i}"><i style="background:${slotColor(s)}"></i>${esc(slotName(s,i))}</button>`
-  ).join("")+`<button class="tab" type="button" data-add="1">+ Add slot</button>`;
+  ).join("")+`<button class="tab add" type="button" data-add="1">+ Add driver</button>`;
 }
-function renderSession(){
-  const s=cur(), t=TRACK[s.track];
-  const custom=!(s.driver && DRIVER_TEAM[s.driver]);
-  $("driverSel").innerHTML=`<option value="">Custom name…</option>`+TEAMS.map(([team,,ds])=>
-    `<optgroup label="${esc(team)}">${ds.map(d=>`<option>${esc(d)}</option>`).join("")}</optgroup>`).join("");
+function renderWeekend(){
+  const s=cur(), t=TRACK[s.track], i=TRACKS.indexOf(t), idx=state.slots.indexOf(s);
+  const d=s.driver && DRIVER_TEAM[s.driver];
+  $("roundNo").textContent=`Round ${i+1} of ${TRACKS.length}`;
+  $("trackName").textContent=t.place;
+  $("country").textContent=t.name;
+  $("who").innerHTML=`<i style="background:${slotColor(s)}"></i>${esc(slotName(s,idx))}${d?` <span class="muted">${esc(d.team)}</span>`:""}`;
+  const custom=!d;
+  $("driverSel").innerHTML=`<option value="">Other driver (type a name)</option>`+TEAMS.map(([team,,ds])=>
+    `<optgroup label="${esc(team)}">${ds.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
   $("driverSel").value=custom?"":s.driver;
   $("nameWrap").hidden=!custom;
   $("carName").value=s.name;
-  $("trackSel").innerHTML=TRACKS.map((t,i)=>`<option value="${t.id}">R${i+1} · ${esc(t.name)} — ${esc(t.place)}</option>`).join("");
+  $("trackSel").innerHTML=TRACKS.map((t,i)=>`<option value="${t.id}">${i+1}. ${esc(t.name)}, ${esc(t.place)}</option>`).join("");
   $("trackSel").value=s.track;
   $("removeCar").hidden=state.slots.length<2;
 }
+function renderSectors(){
+  const last=lastRun();
+  $("sectors").innerHTML=STATS.map((st,k)=>{
+    const f=last && last.fb[k];
+    return `<div class="sector"${f?` data-f="${f}"`:""}><b>${SHORT[k]}</b><span>${f?FBNAME[f]:"—"}</span></div>`;
+  }).join("");
+}
+function sliderFill(input){
+  input.style.setProperty("--fill",`calc(12px + ${input.value/input.max} * (100% - 24px))`);
+}
 function renderSetup(){
-  const s=cur(), last=lastRun();
+  const s=cur(), base=preset(s.track);
   $("setupRows").innerHTML=PARAMS.map((p,i)=>`
-    <div class="rowi">
+    <div class="row">
       <div class="rowhead">
-        <span class="name">${p.name}</span><span class="sp"></span>
-        <span class="prev num" id="prev${i}"></span>
-        <span class="val num" id="val${i}"></span>
+        <label class="name" for="sl${i}">${p.name}</label><span class="sp"></span>
+        <span class="value num" id="val${i}"></span>
       </div>
       <div class="slide">
         <button class="step" type="button" data-step="-1" data-i="${i}" aria-label="${p.name} down one step">−</button>
-        <input type="range" min="0" max="${p.steps}" step="1" value="${s.setup[i]}" data-i="${i}" aria-label="${p.name}">
+        <div class="track">
+          <span class="notch" style="--at:${base[i]/p.steps}" title="Base setup"></span>
+          <input id="sl${i}" type="range" min="0" max="${p.steps}" step="1" value="${s.setup[i]}" data-i="${i}">
+        </div>
         <button class="step" type="button" data-step="1" data-i="${i}" aria-label="${p.name} up one step">+</button>
       </div>
+      <div class="meta num" id="meta${i}"></div>
     </div>`).join("");
-  $("lastBtn").hidden=!last;
+  $("lastBtn").hidden=!lastRun();
+  if(flashNext){
+    flashNext.forEach(i=>$("val"+i).classList.add("flash"));
+    flashNext=null;
+  }
   updateLive();
 }
 function renderFeedback(){
   const s=cur();
   $("fbRows").innerHTML=STATS.map((st,k)=>`
-    <div class="rowi">
-      <div class="rowhead"><span class="name">${st.name}</span><span class="sp"></span><span class="prev num" id="ev${k}"></span></div>
-      <div class="chips" role="group" aria-label="${st.name} feedback">
+    <div class="row">
+      <div class="rowhead"><span class="name" id="fbn${k}">${st.name}</span><span class="sp"></span><span class="muted num" id="ev${k}"></span></div>
+      <div class="seg" role="group" aria-labelledby="fbn${k}">
         ${FB.map(([f,label])=>`<button class="chip" type="button" data-k="${k}" data-f="${f}" aria-pressed="${s.fb[k]===f}">${label}</button>`).join("")}
       </div>
       <div class="bar" id="bar${k}"></div>
@@ -477,69 +592,70 @@ function renderFeedback(){
 }
 /* parts that change while a slider moves */
 function updateLive(){
-  const s=cur(), last=lastRun(), e=effects(s.setup);
+  const s=cur(), last=lastRun(), base=preset(s.track), e=effects(s.setup);
   PARAMS.forEach((p,i)=>{
     const v=$("val"+i); if(!v) return;
     v.textContent=p.fmt(s.setup[i]);
-    const pr=$("prev"+i);
-    pr.textContent=last?`last run ${p.fmt(last.s[i])}`:"";
-    pr.classList.toggle("changed",!!last && last.s[i]!==s.setup[i]);
-    const r=document.querySelector(`#setupRows input[data-i="${i}"]`);
-    if(r && +r.value!==s.setup[i]) r.value=s.setup[i];
+    const r=$("sl"+i);
+    if(+r.value!==s.setup[i]) r.value=s.setup[i];
+    r.setAttribute("aria-valuetext",p.fmt(s.setup[i]));
+    sliderFill(r);
+    document.querySelector(`.step[data-i="${i}"][data-step="-1"]`).disabled=s.setup[i]<=0;
+    document.querySelector(`.step[data-i="${i}"][data-step="1"]`).disabled=s.setup[i]>=p.steps;
+    const offBase=base[i]!==s.setup[i], offLast=last && last.s[i]!==s.setup[i];
+    $("meta"+i).innerHTML=`<span class="${offBase?"off":""}">Base ${p.fmt(base[i])}</span>`
+      +(last?`<span class="${offLast?"off":""}">Last run ${p.fmt(last.s[i])}</span>`:"");
   });
   if(!result) return;
   STATS.forEach((st,k)=>{
     const bar=$("bar"+k); if(!bar) return;
     const a=result.areas[k], pos=Math.max(0,Math.min(1,e[k]));
-    bar.innerHTML=a.iv.map(([lo,hi])=>`<span class="win" style="left:${(lo*100).toFixed(2)}%;width:${((hi-lo)*100).toFixed(2)}%"></span>`).join("")
-      +`<span class="mark" style="left:${(pos*100).toFixed(2)}%"></span>`;
-    $("ev"+k).textContent=`this setup ${f3(e[k])}`;
-    const range=a.iv.map(([lo,hi])=>`${f3(Math.max(0,lo))}–${f3(Math.min(1,hi))}`).join(" or ");
-    $("bn"+k).innerHTML=`<span>Ideal is in ${range}</span>`
-      +(a.conflict?`<span class="warn">Feedback doesn't add up — check your runs</span>`
-        :`<span>${inside(a.iv,e[k])?"Setup is inside":"Setup is outside"}</span>`);
+    bar.innerHTML=a.iv.map(([lo,hi])=>`<span class="win" style="left:${(Math.max(0,lo)*100).toFixed(2)}%;width:${((Math.min(1,hi)-Math.max(0,lo))*100).toFixed(2)}%"></span>`).join("")
+      +`<span class="pin" style="left:${(pos*100).toFixed(2)}%"></span>`;
+    $("ev"+k).textContent=`This setup ${f3(e[k])}`;
+    const full=a.iv.length===1 && a.iv[0][0]<=0 && a.iv[0][1]>=1;
+    const range=a.iv.map(([lo,hi])=>`${f3(Math.max(0,lo))} to ${f3(Math.min(1,hi))}`).join(" or ");
+    $("bn"+k).innerHTML=a.conflict
+      ? `<span class="warn">This feedback contradicts earlier runs. Check them below.</span>`
+      : full ? `<span>No feedback yet, so the ideal could be anywhere</span>`
+      : `<span>Ideal is ${range}</span><span>${inside(a.iv,e[k])?"Setup is in range":"Setup is outside"}</span>`;
   });
 }
 function renderCands(){
   const s=cur(), now=s.setup;
-  if(!result.top.length){ $("cands").innerHTML=`<div class="empty">No setups left to suggest.</div>`; return; }
+  if(!s.runs.length){ $("cands").innerHTML=`<p class="empty">Suggestions appear after your first run.</p>`; return; }
+  if(!result.top.length){ $("cands").innerHTML=`<p class="empty">No other setups left to suggest.</p>`; return; }
   $("cands").innerHTML=`<table>
-    <thead><tr><th>#</th>${PARAMS.map(p=>`<th>${p.short}</th>`).join("")}
-      ${STATS.map((st,k)=>`<th class="hide-sm ${k?"":"sep"}">${st.name}</th>`).join("")}<th></th></tr></thead>
+    <thead><tr><th></th>${PARAMS.map(p=>`<th>${p.short}</th>`).join("")}
+      ${STATS.map((st,k)=>`<th class="hide-sm ${k?"":"split"}">${st.name}</th>`).join("")}<th></th></tr></thead>
     <tbody>${result.top.map((c,i)=>{
       const on=c.s.every((v,j)=>v===now[j]);
-      return `<tr><td class="num">${i+1}</td>
-      ${c.s.map((v,j)=>`<td class="num${v!==now[j]?" diff":""}">${PARAMS[j].fmt(v)}</td>`).join("")}
-      ${c.e.map((v,k)=>`<td class="num hide-sm ${k?"":"sep"}"><span class="dot ${inside(result.areas[k].iv,v)?"in":""}"></span>${f3(v)}</td>`).join("")}
-      <td>${on?`<span class="muted">On car</span>`:`<button class="btn sm" type="button" data-cand="${i}">Use</button>`}</td></tr>`;
+      return `<tr><td class="num muted">${i+1}</td>
+      ${c.s.map((v,j)=>`<td class="num v${v!==now[j]?" diff":""}">${PARAMS[j].fmt(v)}</td>`).join("")}
+      ${c.e.map((v,k)=>`<td class="num hide-sm ${k?"":"split"}"><span class="dot ${inside(result.areas[k].iv,v)?"in":""}"></span>${f3(v)}</td>`).join("")}
+      <td>${on?`<span class="oncar">On the car</span>`:`<button class="btn sm" type="button" data-cand="${i}">Use</button>`}</td></tr>`;
     }).join("")}</tbody></table>`;
 }
 function renderRuns(){
   const s=cur();
   $("clearRuns").hidden=!s.runs.length;
-  if(!s.runs.length){ $("runs").innerHTML=`<div class="empty">No runs yet. Set the feedback above and press Find setup.</div>`; return; }
-  const acts=i=>`<button class="btn quiet sm" type="button" data-loadrun="${i}">Load</button>
-          <button class="btn quiet sm" type="button" data-delrun="${i}" aria-label="Delete run ${i+1}">Delete</button>`;
-  const table=`<table class="hide-sm">
+  if(!s.runs.length){ $("runs").innerHTML=`<p class="empty">No runs yet. Run the base setup, enter the feedback, and press Find next setup.</p>`; return; }
+  const acts=i=>`<button class="btn ghost sm" type="button" data-loadrun="${i}">Load</button>
+          <button class="btn ghost sm" type="button" data-delrun="${i}" aria-label="Delete run ${i+1}">Delete</button>`;
+  const tag=f=>`<span class="tag ${f||"n"}">${f?FBNAME[f]:"—"}</span>`;
+  const table=`<div class="tablewrap hide-sm"><table>
     <thead><tr><th>Run</th>${PARAMS.map(p=>`<th>${p.short}</th>`).join("")}
-      ${STATS.map((st,k)=>`<th class="${k?"":"sep"}">${st.name}</th>`).join("")}<th></th></tr></thead>
+      ${STATS.map((st,k)=>`<th class="${k?"":"split"}">${st.name}</th>`).join("")}<th></th></tr></thead>
     <tbody>${s.runs.map((r,i)=>`<tr><td class="num">${i+1}</td>
-      ${r.s.map((v,j)=>`<td class="num">${PARAMS[j].fmt(v)}</td>`).join("")}
-      ${r.fb.map((f,k)=>`<td class="${k?"":"sep"}"><span class="pill ${f||"n"}">${f?FBNAME[f]:"—"}</span></td>`).join("")}
-      <td>${acts(i)}</td></tr>`).reverse().join("")}</tbody></table>`;
+      ${r.s.map((v,j)=>`<td class="num v">${PARAMS[j].fmt(v)}</td>`).join("")}
+      ${r.fb.map((f,k)=>`<td class="${k?"":"split"}">${tag(f)}</td>`).join("")}
+      <td>${acts(i)}</td></tr>`).reverse().join("")}</tbody></table></div>`;
   const cards=`<div class="only-sm">${s.runs.map((r,i)=>`<div class="runcard">
-      <div class="top"><strong>Run ${i+1}</strong>${acts(i)}</div>
+      <div class="rt"><strong>Run ${i+1}</strong>${acts(i)}</div>
       <div class="vals num">${r.s.map((v,j)=>`<span><small>${PARAMS[j].short}</small>${PARAMS[j].fmt(v)}</span>`).join("")}</div>
-      <div class="fbs">${r.fb.map((f,k)=>`<span><small>${["Overst.","Braking","Corner.","Traction","Straights"][k]}</small><span class="pill ${f||"n"}">${f?FBNAME[f]:"—"}</span></span>`).join("")}</div>
+      <div class="fbs">${r.fb.map((f,k)=>`<span><small>${TINY[k]}</small>${tag(f)}</span>`).join("")}</div>
     </div>`).reverse().join("")}</div>`;
   $("runs").innerHTML=table+cards;
-}
-function renderBase(){
-  const s=cur(), t=TRACK[s.track], b=preset(s.track), i=state.slots.indexOf(s);
-  const on=b.every((v,j)=>v===s.setup[j]);
-  $("base").innerHTML=`<div><strong>Base setup · ${esc(t.name)}</strong><br><span class="muted who"><i style="background:${slotColor(s)}"></i>${esc(slotName(s,i))} · run this first to get baseline feedback</span></div>
-    <div class="vals num">${PARAMS.map((p,j)=>`<span><small>${p.short}</small>${p.fmt(b[j])}</span>`).join("")}</div>
-    <span class="sp"></span>${on?`<span class="muted">On the sliders</span>`:`<button class="btn sm" type="button" id="baseUse">Load</button>`}`;
 }
 function renderStatus(){
   const s=cur(), last=lastRun(), el=$("status");
@@ -547,21 +663,25 @@ function renderStatus(){
   el.classList.toggle("done",!!done);
   $("possible").textContent=result.count
     ? `${result.count.toLocaleString("en-US")} of ${TOTAL.toLocaleString("en-US")} setups still possible`
-    : "No setup fits every range — showing the closest";
+    : "No setup fits every range, so these are the closest";
   let msg;
-  if(note){ msg=note; }
-  else if(done){ msg=`<strong>All five areas are Optimal.</strong> <span class="muted">Run ${s.runs.length} is the setup to keep.</span>`; }
-  else if(!s.runs.length){ msg=`<strong>${esc(TRACK[s.track].name)}.</strong> <span class="muted">Put the base setup on the car, run a stint, then enter the feedback.</span>`; }
-  else{
-    const locked=result.areas.filter((a,k)=>s.runs.some(r=>r.fb[k]==="o")).length;
-    msg=`<strong>${s.runs.length} run${s.runs.length>1?"s":""} logged.</strong> <span class="muted">${locked} of 5 areas have hit Optimal at least once.</span>`;
+  if(note) msg=note;
+  else if(done) msg=`<strong>All five areas are Optimal.</strong> Run ${s.runs.length} is the setup to keep.`;
+  else if(!s.runs.length){
+    const onBase=preset(s.track).every((v,j)=>v===s.setup[j]);
+    msg=onBase
+      ? `<strong>Run the base setup first.</strong> <span class="muted">Put it on the car, do a stint, then enter what the driver said.</span>`
+      : `<strong>Custom starting setup.</strong> <span class="muted">Run it, then enter what the driver said.</span>`;
+  }else{
+    const purple=last.fb.filter(f=>f==="o").length;
+    msg=`<strong>Run ${s.runs.length} logged, ${purple} of 5 Optimal.</strong> <span class="muted">The sliders show the next setup to try.</span>`;
   }
   el.innerHTML=msg;
 }
 function recompute(){ result=solve(cur()); }
 function renderAll(){
-  recompute();
-  renderTabs(); renderSession(); renderSetup(); renderFeedback(); renderCands(); renderRuns(); renderStatus(); renderBase();
+  recompute(); applyTeam();
+  renderTabs(); renderWeekend(); renderSectors(); renderSetup(); renderFeedback(); renderCands(); renderRuns(); renderStatus();
   save();
 }
 
@@ -569,7 +689,7 @@ function renderAll(){
 function setParam(i,v){
   const s=cur();
   s.setup[i]=Math.max(0,Math.min(PARAMS[i].steps,v));
-  updateLive(); renderCands(); renderBase(); save();
+  updateLive(); renderCands(); renderStatus(); save();
 }
 function findSetup(){
   const s=cur();
@@ -583,9 +703,17 @@ function findSetup(){
   recompute();
   const last=lastRun();
   const done=last && last.fb.every(f=>f==="o");
-  if(!done && !note && result.top.length) s.setup=result.top[0].s.slice();
+  if(!done && !note && result.top.length){
+    const next=result.top[0].s;
+    flashNext=next.map((v,i)=>v!==s.setup[i]?i:-1).filter(i=>i>=0);
+    s.setup=next.slice();
+  }
   renderAll();
   note=null;
+  if(matchMedia("(max-width:899px)").matches && !done) $("hSetup").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+function goTrack(slot,id){
+  slot.track=id; slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id);
 }
 
 $("tabs").addEventListener("click",ev=>{
@@ -596,19 +724,15 @@ $("tabs").addEventListener("click",ev=>{
   }else state.active=+b.dataset.i;
   renderAll();
 });
-$("carName").addEventListener("input",ev=>{ cur().name=ev.target.value; renderTabs(); renderBase(); save(); });
+$("carName").addEventListener("input",ev=>{ cur().name=ev.target.value; renderTabs(); renderWeekend(); save(); });
 $("driverSel").addEventListener("change",ev=>{ cur().driver=ev.target.value; renderAll(); if(!cur().driver) $("carName").focus(); });
-$("base").addEventListener("click",ev=>{ if(ev.target.id==="baseUse"){ cur().setup=preset(cur().track); renderAll(); } });
 $("trackSel").addEventListener("change",ev=>{
   const s=cur();
   if(s.runs.length && !confirm("Changing track clears this driver's practice runs. Continue?")){ ev.target.value=s.track; return; }
   goTrack(s,ev.target.value);
   renderAll();
 });
-function goTrack(slot,id){
-  slot.track=id; slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id);
-}
-/* next race weekend: every slot on this track moves on together */
+/* next race weekend: every driver on this track moves on together */
 $("nextTrack").addEventListener("click",()=>{
   const from=cur().track, i=TRACKS.findIndex(t=>t.id===from), next=TRACKS[(i+1)%TRACKS.length];
   const group=state.slots.filter(s=>s.track===from);
@@ -617,7 +741,7 @@ $("nextTrack").addEventListener("click",()=>{
   renderAll();
 });
 $("removeCar").addEventListener("click",()=>{
-  if(state.slots.length<2 || !confirm(`Remove "${slotName(cur(),state.active)}" and its runs?`)) return;
+  if(state.slots.length<2 || !confirm(`Remove ${slotName(cur(),state.active)} and their runs?`)) return;
   state.slots.splice(state.active,1);
   state.active=Math.max(0,state.active-1);
   renderAll();
@@ -641,7 +765,9 @@ $("lastBtn").addEventListener("click",()=>{ const l=lastRun(); if(l){ cur().setu
 $("findBtn").addEventListener("click",findSetup);
 $("cands").addEventListener("click",ev=>{
   const b=ev.target.closest("button[data-cand]"); if(!b) return;
-  cur().setup=result.top[+b.dataset.cand].s.slice(); renderAll();
+  const next=result.top[+b.dataset.cand].s, s=cur();
+  flashNext=next.map((v,i)=>v!==s.setup[i]?i:-1).filter(i=>i>=0);
+  s.setup=next.slice(); renderAll();
 });
 $("runs").addEventListener("click",ev=>{
   const b=ev.target.closest("button"); if(!b) return;
@@ -656,14 +782,15 @@ $("clearRuns").addEventListener("click",()=>{
   s.runs=[]; s.fb=[null,null,null,null,null]; s.setup=preset(s.track);
   renderAll();
 });
+const isDark=()=>state.theme ? state.theme==="dark" : !matchMedia("(prefers-color-scheme: light)").matches;
 function applyTheme(){
   if(state.theme) document.documentElement.dataset.theme=state.theme;
   else delete document.documentElement.dataset.theme;
+  $("themeBtn").textContent=isDark()?"Light mode":"Dark mode";
+  document.querySelector('meta[name="theme-color"]').content=isDark()?"#1c2128":"#e8ecf0";
 }
-$("themeBtn").addEventListener("click",()=>{
-  const dark=state.theme ? state.theme==="dark" : !matchMedia("(prefers-color-scheme: light)").matches;
-  state.theme=dark?"light":"dark"; applyTheme(); save();
-});
+$("themeBtn").addEventListener("click",()=>{ state.theme=isDark()?"light":"dark"; applyTheme(); save(); });
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme);
 
 applyTheme();
 renderAll();
