@@ -1323,7 +1323,8 @@ $("runs").addEventListener("click",ev=>{
 /* Clear all: this driver's feedback and runs at this track, back to the base setup */
 $("clearAll").addEventListener("click",()=>{
   const s=cur(), name=slotName(s,state.active), where=TRACK[s.track].name;
-  if(s.runs.length && !confirm(`Clear all feedback and practice runs for ${name} at ${where}? The sliders go back to the base setup.`)) return;
+  const runs=s.runs.length;
+  if(!confirm(`Clear all for ${name} at ${where}?\n\nThis removes the feedback you've tapped${runs?` and ${runs} practice run${runs>1?"s":""}`:""}, and puts the sliders back on the base setup.`)) return;
   const base=preset(s.track);
   bump=changed(base);
   s.runs=[]; s.fb=[null,null,null,null,null]; s.setup=base;
