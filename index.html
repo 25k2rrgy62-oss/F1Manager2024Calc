@@ -26,11 +26,11 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
    Graphite pit-wall screen (dark) or bright garage sheet (light).
    Feedback uses timing-screen colours; --team follows the selected driver. */
 :root{
-  --ground:#1c2128; --sheet:#242a33; --sheet-2:#2d343e; --rule:#3a424e;
+  --ground0:#1c2128; --sheet0:#242a33; --sheet20:#2d343e; --rule0:#3a424e;
   --ink:#eef1f5; --muted:#9aa4b2;
   --purple:#b678ff; --green:#33d17f; --yellow:#ffd23f; --red:#ff5d5d; --on-timing:#14181d;
   --band:rgba(182,120,255,.42);
-  --team:#c9d1dc; --on-team:#14181d;
+  --team:#e8132b; --on-team:#ffffff;
   --r-lg:16px; --r-sm:10px;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --ease-io:cubic-bezier(.77,0,.175,1);
@@ -40,7 +40,7 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --ground:#e9edf1; --sheet:#ffffff; --sheet-2:#f1f3f6; --rule:#d9dee5;
+    --ground0:#e9edf1; --sheet0:#ffffff; --sheet20:#f1f3f6; --rule0:#d9dee5;
     --ink:#12171d; --muted:#5b6573;
     --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
     --band:rgba(123,53,232,.28); --dock-shadow:0 -10px 30px rgba(20,30,45,.10);
@@ -48,7 +48,7 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
   }
 }
 :root[data-theme="light"]{
-  --ground:#e9edf1; --sheet:#ffffff; --sheet-2:#f1f3f6; --rule:#d9dee5;
+  --ground0:#e9edf1; --sheet0:#ffffff; --sheet20:#f1f3f6; --rule0:#d9dee5;
   --ink:#12171d; --muted:#5b6573;
   --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
   --band:rgba(123,53,232,.28); --dock-shadow:0 -10px 30px rgba(20,30,45,.10);
@@ -271,6 +271,48 @@ details.help p{color:var(--muted)}
 footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
 footer a{color:inherit}
 
+
+/* ---------- Livery: the selected car's team colour runs through the page ---------- */
+:root{
+  --ground:color-mix(in oklab,var(--team) 12%,var(--ground0));
+  --sheet:color-mix(in oklab,var(--team) 7%,var(--sheet0));
+  --sheet-2:color-mix(in oklab,var(--team) 12%,var(--sheet20));
+  --rule:color-mix(in oklab,var(--team) 18%,var(--rule0));
+  --glass:color-mix(in srgb,var(--on-team) 15%,transparent);
+  --glass-line:color-mix(in srgb,var(--on-team) 26%,transparent);
+  --hm:color-mix(in srgb,var(--on-team) 74%,transparent);
+}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(90% 45% at 85% 0%,color-mix(in srgb,var(--team) 30%,transparent),transparent 70%),
+             radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--purple) 12%,transparent),transparent 70%)}
+.tab[aria-selected="true"]{background:var(--team);color:var(--on-team)}
+.tab[aria-selected="true"] i{background:var(--on-team)!important;opacity:.85}
+.weekend{background:linear-gradient(140deg,var(--team) 0%,color-mix(in oklab,var(--team) 72%,#05070a) 100%);color:var(--on-team);overflow:hidden;
+  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--team) 70%,transparent)}
+.weekend::before{display:none}
+/* livery stripes, fading in from the right */
+.weekend::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(118deg,transparent 0 26px,color-mix(in srgb,var(--on-team) 9%,transparent) 26px 34px);
+  -webkit-mask-image:linear-gradient(to left,#000 0%,transparent 65%);mask-image:linear-gradient(to left,#000 0%,transparent 65%)}
+.weekend > *{position:relative;z-index:1}
+.weekend :focus-visible,.weekend .trackpick:focus-within{outline-color:var(--on-team)}
+.weekend .round,.weekend .trackpick .chev,.weekend .next,.weekend .driverpick .team,.weekend .driverpick svg,.weekend .verdict .muted,.weekend .linkbtn{color:var(--hm)}
+.weekend .next span.circle,.weekend .driverpick,.weekend .namefield input{background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
+.weekend .namefield input::placeholder{color:var(--hm)}
+.weekend .driverpick i{background:var(--on-team)!important}
+.weekend .sector{background:var(--glass)}
+.weekend .sector:not([data-f]){color:var(--on-team)}
+.weekend .sector:not([data-f]) span{color:var(--hm)}
+.weekend .sector[data-f]{box-shadow:0 0 0 1px color-mix(in srgb,#000 12%,transparent)}
+.weekend .verdict.done strong{color:inherit}
+.phead h2{display:flex;align-items:center;gap:10px}
+.phead h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--team)}
+.chip{color:var(--cc)}
+.chip:hover{color:var(--cc);filter:brightness(1.15)}
+.value{color:var(--ink)}
+.track input::-webkit-slider-thumb{background:var(--team);border-color:var(--sheet0)}
+.track input::-moz-range-thumb{background:var(--team);border-color:var(--sheet0)}
+.track input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
 
