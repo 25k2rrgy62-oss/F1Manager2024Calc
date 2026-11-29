@@ -544,6 +544,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <div class="foot">
         <button class="btn" id="presetBtn" type="button">Load base setup</button>
         <button class="btn ghost" id="lastBtn" type="button">Back to last run</button>
+        <button class="btn" id="seasonBtn" type="button">Use last season's setup</button>
       </div>
     </section>
 
@@ -813,7 +814,7 @@ function renderTabs(){
 function renderWeekend(){
   const s=cur(), t=TRACK[s.track], i=TRACKS.indexOf(t), idx=state.slots.indexOf(s);
   const d=s.driver && DRIVER_TEAM[s.driver];
-  $("roundNo").textContent=`Round ${i+1} of ${TRACKS.length}`;
+  $("roundNo").textContent=`Season ${s.season||1}, round ${i+1} of ${TRACKS.length}`;
   $("trackName").textContent=t.place;
   $("country").textContent=t.name;
   if(swapTrack && !reduced()){ restart($("trackName"),"swap"); restart($("country"),"swap"); }
@@ -906,6 +907,9 @@ function renderSetup(){
       <div class="meta num" id="meta${i}"></div>
     </div>`).join("");
   $("lastBtn").hidden=!lastRun();
+  /* offer where this driver finished here last season, until the first run */
+  const ps=s.prev && s.prev[s.track];
+  $("seasonBtn").hidden=!ps || s.runs.length>0 || ps.every((v,j)=>v===s.setup[j]);
   renderChanges();
   if(bump && !reduced()) bump.forEach(i=>restart($("val"+i),"bump"));
   bump=null;
@@ -1144,6 +1148,20 @@ function goTrack(slot,id){
   if(r){ slot.setup=r.setup; slot.fb=r.fb; slot.runs=r.runs; }
   else { slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id); }
 }
+/* Looping past the last round starts a new season. Old runs don't apply
+   any more (the driver's ideal changes), so every track starts fresh, but
+   the setup each track ended on is kept as "last season's setup". */
+function startSeason(slot,id){
+  const all={...(slot.saved||{}),[slot.track]:{setup:slot.setup,fb:slot.fb,runs:slot.runs}};
+  slot.prev=slot.prev||{};
+  for(const [t,r] of Object.entries(all)){
+    if(!r.runs || !r.runs.length) continue;
+    const last=r.runs[r.runs.length-1];
+    slot.prev[t]=(last.fb.every(f=>f==="o") ? last.s : r.setup).slice();
+  }
+  slot.saved={}; slot.season=(slot.season||1)+1;
+  slot.track=id; slot.runs=[]; slot.fb=[null,null,null,null,null]; slot.setup=preset(id);
+}
 /* move drivers to a track; nothing is asked or lost, their runs wait for them */
 function moveTo(slots,id){
   slots.forEach(x=>goTrack(x,id));
@@ -1271,8 +1289,13 @@ $("trackSel").addEventListener("change",ev=>moveTo([cur()],ev.target.value));
 /* next race weekend: every driver on this track moves on together */
 /* next race weekend: drivers who were at this track move on together */
 $("nextTrack").addEventListener("click",()=>{
-  const from=cur().track, i=TRACKS.findIndex(t=>t.id===from);
-  moveTo(state.slots.filter(x=>x.track===from),TRACKS[(i+1)%TRACKS.length].id);
+  const from=cur().track, i=TRACKS.findIndex(t=>t.id===from), group=state.slots.filter(x=>x.track===from);
+  if(i+1>=TRACKS.length){
+    group.forEach(x=>startSeason(x,TRACKS[0].id));
+    shownCount=null; swapTrack=true; teamDraft=null;
+    note=`<strong>New season.</strong> <span class="muted">Every track starts fresh. Where you finished last year is one tap away under Setup.</span>`;
+    renderAll(); note=null;
+  }else moveTo(group,TRACKS[i+1].id);
 });
 function removeSlot(){
   if(state.slots.length<2 || !confirm(`Remove ${slotName(cur(),state.active)} and their runs?`)) return;
@@ -1298,6 +1321,10 @@ $("fbRows").addEventListener("click",ev=>{
   save();
 });
 $("presetBtn").addEventListener("click",()=>{ const b=preset(cur().track); bump=changed(b); cur().setup=b; renderAll(); });
+$("seasonBtn").addEventListener("click",()=>{
+  const s=cur(), ps=s.prev && s.prev[s.track]; if(!ps) return;
+  bump=changed(ps); s.setup=ps.slice(); renderAll();
+});
 $("lastBtn").addEventListener("click",()=>{ const l=lastRun(); if(l){ bump=changed(l.s); cur().setup=l.s.slice(); renderAll(); } });
 $("findBtn").addEventListener("click",findSetup);
 $("changes").addEventListener("click",ev=>{
