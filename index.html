@@ -227,7 +227,7 @@ svg{display:block}
 .phead .sp{flex:1}
 .phead p{margin:0;font-size:14px;color:var(--muted)}
 .row{padding:12px 18px;border-top:1px solid var(--rule);transition:box-shadow 300ms ease,background-color 300ms ease}
-.phead + div > .row:first-child{border-top:0}
+.phead + div > .row:first-child,.phead + [hidden] + div > .row:first-child{border-top:0}
 .rowhead{display:flex;align-items:baseline;gap:8px}
 .rowhead .name{font-weight:600}
 .rowhead .sp{flex:1}
@@ -289,6 +289,22 @@ svg{display:block}
 .change[aria-checked="true"] .what b{text-decoration:line-through;text-decoration-thickness:2px}
 .changes .ch-done{padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--green);border-top:1px solid color-mix(in srgb,var(--team) 20%,transparent)}
 
+/* ---------- Check your answers (shown when they can't all be true) ---------- */
+.check{margin:6px 18px 12px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--red) 12%,var(--sheet-2));
+  border:1px solid color-mix(in srgb,var(--red) 50%,transparent);animation:rise 320ms var(--ease-out)}
+.check.ok{background:color-mix(in srgb,var(--green) 12%,var(--sheet-2));border-color:color-mix(in srgb,var(--green) 50%,transparent)}
+.ck-head{display:flex;align-items:center;gap:8px;font-size:16px}
+.ck-head svg{width:20px;height:20px;flex-shrink:0;color:var(--red)}
+.check.ok .ck-head svg{color:var(--green)}
+.check p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.check p b{color:var(--ink)}
+.check .seg{margin-top:10px;background:var(--sheet)}
+/* a small dot on the answer the driver most likely gave */
+.check .chip.likely::after{content:"";position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 2px var(--sheet)}
+.ck-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.tag.suspect{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--red)}
+.check.ok .btn{background:var(--green);border-color:var(--green);color:var(--on-timing);font-weight:700}
+
 /* ---------- Feedback: segmented control with a sliding pill ---------- */
 .seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--sheet-2);padding:4px;border-radius:12px;transition:background-color 300ms ease}
 .seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:9px;background:var(--c,transparent);
@@ -311,7 +327,6 @@ svg{display:block}
   transition:left 600ms var(--ease-io),width 600ms var(--ease-io),opacity 300ms ease}
 .bar .pin{position:absolute;top:-5px;left:0;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink);transition:left 200ms var(--ease-out)}
 .bar.open .win{opacity:0}
-.warn{display:block;color:var(--red);font-weight:600;font-size:13px;margin-top:6px}
 
 /* ---------- Setups left, and the Find next setup button ---------- */
 .left{display:grid;gap:6px;min-width:0;flex:1 1 220px}
@@ -377,6 +392,12 @@ details.help summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0
 details.help ol{padding-left:20px;margin:8px 0}
 details.help li{margin:6px 0}
 details.help p{color:var(--muted)}
+.data{margin-top:20px;padding:16px 18px;border-radius:var(--r-lg);background:var(--sheet);max-width:720px}
+.data h2{display:flex;align-items:center;gap:10px;margin:0;font-size:17px;font-weight:700}
+.data h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--team)}
+.data p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+.data .tip{color:var(--ink)}
+.dataactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
 footer a{color:inherit}
 
@@ -405,7 +426,7 @@ footer a{color:inherit}
   .sector span{font-size:16px}
   .row,.phead,.foot{padding-left:16px;padding-right:16px}
   .row{padding-top:14px;padding-bottom:14px}
-  .changes{margin:4px 14px 12px}
+  .changes,.check{margin:4px 14px 12px}
   .chip{min-height:46px;font-size:15px}
   .chip::before{display:none}
   .step{width:46px;height:46px}
@@ -428,6 +449,7 @@ footer a{color:inherit}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="currentColor"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -508,6 +530,7 @@ footer a{color:inherit}
 
     <section class="panel" aria-labelledby="hFb">
       <div class="phead"><h2 id="hFb">Driver feedback</h2><span class="sp"></span><p>What the driver said after the stint</p><button class="btn ghost sm" id="clearAll" type="button">Clear all</button></div>
+      <div class="check" id="check" hidden aria-live="polite"></div>
       <div id="fbRows"></div>
       <div class="foot dock">
         <div class="left" id="left" aria-live="polite">
@@ -541,11 +564,23 @@ footer a{color:inherit}
       <li>Press <strong>Find next setup</strong>. The run is saved and the sliders move to the next setup to try.</li>
       <li>Repeat until every area is purple (Optimal).</li>
     </ol>
-    <p>The shaded band under each feedback area is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. The small notch on each slider marks the base setup.</p>
+    <p>The shaded band under each feedback area is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. On each slider, the small notch marks the base setup and the dashed ring marks the last run.</p>
+    <p>If one of your answers can't be right alongside the others, a red card under Driver feedback points to it, says what the driver most likely said, and fixes it in one tap.</p>
   </details>
 
+  <section class="data" aria-labelledby="hData">
+    <h2 id="hData">Your data</h2>
+    <p>Your drivers, teams and runs are saved on this device only. Save a backup to keep them safe or to move them to another phone or computer.</p>
+    <p class="tip" id="installTip" hidden><b>On iPhone:</b> add Pit Wall to your Home Screen (tap Share, then Add to Home Screen). Safari can clear saved data for websites you haven't opened in a while, but not for Home Screen apps. It also opens full screen and works without signal.</p>
+    <div class="dataactions">
+      <button class="btn" id="backupBtn" type="button">Save a backup</button>
+      <button class="btn ghost" id="restoreBtn" type="button">Restore a backup</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
+  </section>
+
   <footer>
-    Unofficial fan tool, not associated with Formula 1 or Frontier Developments. Inspired by <a href="https://f1setup.it" rel="noopener">f1setup.it</a>. Everything is saved in this browser only.
+    Unofficial fan tool, not associated with Formula 1 or Frontier Developments. Inspired by <a href="https://f1setup.it" rel="noopener">f1setup.it</a>.
   </footer>
 </div>
 
@@ -689,10 +724,57 @@ function scan(ivs,skip,keep){
   }
   return {count,top,tgt};
 }
+/* When the answers can't all be true, find the odd one out. Every setup the
+   driver's ideal could be is checked against every answer; a setup that breaks
+   just one answer is evidence that answer was mis-tapped, and the distance at
+   that setup says what the driver most likely said instead. Setups that only
+   break answers from one run point at that run (the car may not have matched). */
+const bandOf=d=>d<EDGE.g[0]?"o":d<EDGE.d[0]?"g":d<EDGE.b[0]?"d":"b";
+function findSuspects(runs){
+  const cons=[];
+  runs.forEach((r,j)=>{ const e=effects(r.s); r.fb.forEach((f,k)=>{ if(f) cons.push({j,k,f,ev:e[k],iv:allowed(e[k],f),n:0,said:{o:0,g:0,d:0,b:0}}); }); });
+  const byK=[0,1,2,3,4].map(k=>cons.filter(c=>c.k===k));
+  const n=PARAMS.map(p=>p.steps), W=STATS.map(st=>st.w.map((w,i)=>w/n[i])), B=STATS.map(st=>st.base);
+  const runN=new Array(runs.length).fill(0), v=[0,0,0,0,0];
+  let exact=0;
+  for(let a=0;a<=n[0];a++) for(let b=0;b<=n[1];b++) for(let c=0;c<=n[2];c++)
+  for(let d=0;d<=n[3];d++) for(let t=0;t<=n[4];t++){
+    let first=null, many=false, manyRuns=false;
+    for(let k=0;k<5 && !manyRuns;k++){
+      const L=byK[k]; if(!L.length) continue;
+      const w=W[k], x=B[k]+w[0]*a+w[1]*b+w[2]*c+w[3]*d+w[4]*t; v[k]=x;
+      for(let q=0;q<L.length;q++){
+        const iv=L[q].iv;
+        if(x>=iv[0][0]-1e-9 && x<=iv[0][1]+1e-9) continue;
+        if(iv.length>1 && x>=iv[1][0]-1e-9 && x<=iv[1][1]+1e-9) continue;
+        if(!first) first=L[q];
+        else{ many=true; if(L[q].j!==first.j){ manyRuns=true; break; } }
+      }
+    }
+    if(!first){ exact++; continue; }
+    if(manyRuns) continue;
+    runN[first.j]++;
+    if(!many){ first.n++; first.said[bandOf(Math.abs(v[first.k]-first.ev))]++; }
+  }
+  const pick=o=>Object.entries(o).sort((x,y)=>y[1]-x[1])[0][0];
+  return {
+    exact,
+    answers:cons.filter(c=>c.n>0).sort((x,y)=>y.n-x.n||y.j-x.j).map(c=>({j:c.j,k:c.k,f:c.f,n:c.n,likely:pick(c.said)})),
+    runs:runN.map((m,j)=>({j,n:m})).filter(r=>r.n>0).sort((x,y)=>y.n-x.n||y.j-x.j),
+  };
+}
+const checkCache=new Map();
 function solve(slot){
   const areas=STATS.map((_,k)=>feasible(k,slot.runs));
   const res=scan(areas.map(a=>a.iv),slot.runs.map(r=>r.s),6);
-  return {areas,...res};
+  let check=null;
+  if(slot.runs.length && (res.count===0 || areas.some(a=>a.conflict))){
+    const key=JSON.stringify(slot.runs.map(r=>[r.s,r.fb]));
+    if(!checkCache.has(key)){ if(checkCache.size>20) checkCache.clear(); checkCache.set(key,findSuspects(slot.runs)); }
+    check=checkCache.get(key);
+    if(check.exact>0) check=null;
+  }
+  return {areas,...res,check};
 }
 const PRESET={};
 function preset(trackId){
@@ -707,10 +789,11 @@ function computePreset(trackId){
 /* ============ State ============ */
 const KEY="f1m24-setup-calc";
 const newSlot=(name,track="BH")=>({name,driver:"",track,setup:preset(track),fb:[null,null,null,null,null],runs:[]});
+const validState=s=>!!(s && Array.isArray(s.slots) && s.slots.length && s.slots.every(x=>x && TRACK[x.track] && Array.isArray(x.setup) && Array.isArray(x.runs)));
 function load(){
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
-    if(s && Array.isArray(s.slots) && s.slots.length && s.slots.every(x=>TRACK[x.track] && x.setup && x.runs)) return s;
+    if(validState(s)) return s;
   }catch(e){}
   return {active:0,theme:null,slots:[newSlot("Driver 1"),newSlot("Driver 2")]};
 }
@@ -883,7 +966,6 @@ function renderFeedback(){
           ${FB.map(([f,label])=>`<button class="chip" type="button" data-k="${k}" data-f="${f}" aria-pressed="false">${label}</button>`).join("")}
         </div>
         <div class="bar open" id="bar${k}"><span class="win"></span><span class="win"></span><span class="win"></span><span class="pin"></span></div>
-        <span class="warn" id="warn${k}" hidden>This feedback contradicts an earlier run. Check the practice runs below.</span>
       </div>`).join("");
   }
   STATS.forEach((_,k)=>setChips(k));
@@ -932,14 +1014,13 @@ function updateLive(){
       w.style.width=`max(4px, ${((hi-lo)*100).toFixed(2)}%)`;
     });
     bar.querySelector(".pin").style.left=(pos*100).toFixed(2)+"%";
-    $("warn"+k).hidden=!a.conflict;
   });
 }
 function renderCands(){
   const s=cur(), now=s.setup;
   /* the setup already on the sliders isn't an "other" setup */
   const list=result.top.map((c,i)=>({...c,i})).filter(c=>!c.s.every((v,j)=>v===now[j])).slice(0,5);
-  $("candPanel").hidden=!s.runs.length || !list.length;
+  $("candPanel").hidden=!s.runs.length || !list.length || isDone(s);
   if($("candPanel").hidden) return;
   const use=c=>`<button class="btn sm" type="button" data-cand="${c.i}">Use</button>`;
   const table=`<div class="tablewrap hide-sm"><table>
@@ -957,30 +1038,71 @@ function renderRuns(){
   if(!s.runs.length){ $("runs").innerHTML=`<p class="empty">No runs yet. Run the base setup, tap what the driver said, and press Find next setup.</p>`; return; }
   const acts=i=>`<button class="btn ghost sm" type="button" data-loadrun="${i}">Load</button>
           <button class="btn ghost sm" type="button" data-delrun="${i}" aria-label="Delete run ${i+1}">Delete</button>`;
-  const tag=f=>`<span class="tag ${f||"n"}">${f?FBNAME[f]:"—"}</span>`;
+  const sus=!isDone(s) && result.check && result.check.answers[0];
+  const tag=(f,j,k)=>`<span class="tag ${f||"n"}${sus && sus.j===j && sus.k===k?" suspect":""}">${f?FBNAME[f]:"—"}</span>`;
   const table=`<div class="tablewrap hide-sm"><table>
     <thead><tr><th>Run</th>${PARAMS.map(p=>`<th>${p.short}</th>`).join("")}
       ${STATS.map((st,k)=>`<th class="${k?"":"split"}">${st.name}</th>`).join("")}<th></th></tr></thead>
     <tbody>${s.runs.map((r,i)=>`<tr><td class="num">${i+1}</td>
       ${r.s.map((v,j)=>`<td class="num v">${PARAMS[j].fmt(v)}</td>`).join("")}
-      ${r.fb.map((f,k)=>`<td class="${k?"":"split"}">${tag(f)}</td>`).join("")}
+      ${r.fb.map((f,k)=>`<td class="${k?"":"split"}">${tag(f,i,k)}</td>`).join("")}
       <td>${acts(i)}</td></tr>`).reverse().join("")}</tbody></table></div>`;
   const cards=`<div class="only-sm">${s.runs.map((r,i)=>`<div class="runcard">
       <div class="rt"><strong>Run ${i+1}</strong>${acts(i)}</div>
       <div class="vals num">${r.s.map((v,j)=>`<span><small>${PARAMS[j].short}</small>${PARAMS[j].fmt(v)}</span>`).join("")}</div>
-      <div class="fbs">${r.fb.map((f,k)=>`<span><small>${TINY[k]}</small>${tag(f)}</span>`).join("")}</div>
+      <div class="fbs">${r.fb.map((f,k)=>`<span><small>${TINY[k]}</small>${tag(f,i,k)}</span>`).join("")}</div>
     </div>`).reverse().join("")}</div>`;
   $("runs").innerHTML=table+cards;
 }
+/* "Check your answers": shown when the answers can't all be true */
+let fixed=null;   // {slot} after a fix, until the next action
+const isDone=s=>{ const l=s.runs[s.runs.length-1]; return !!l && l.fb.every(f=>f==="o"); };
+function renderCheck(){
+  const s=cur(), el=$("check"), c=isDone(s)?null:result.check;
+  const fmtRun=r=>PARAMS.map((p,i)=>p.fmt(r.s[i])).join(", ");
+  if(c){
+    fixed=null;
+    const a=c.answers[0];
+    let html;
+    if(a){
+      const others=c.answers.slice(1,3).map(x=>`run ${x.j+1}'s ${STATS[x.k].name} (${FBNAME[x.f]})`);
+      html=`<div class="ck-head"><svg><use href="#i-alert"/></svg><strong>One answer doesn't fit</strong></div>
+        <p>Run ${a.j+1}'s <b>${STATS[a.k].name}</b> answer, <b>${FBNAME[a.f]}</b>, clashes with your other answers.
+        ${a.likely!==a.f?`The driver most likely said <b>${FBNAME[a.likely]}</b>.`:""} Tap the right answer to fix it:</p>
+        <div class="seg" data-f="${a.f}" role="group" aria-label="Fix run ${a.j+1} ${STATS[a.k].name}">
+          <span class="pill"></span>
+          ${FB.map(([f,label])=>`<button class="chip${f===a.likely&&f!==a.f?" likely":""}" type="button" data-f="${f}" data-fix="${a.j},${a.k}" aria-pressed="${f===a.f}">${label}</button>`).join("")}
+        </div>
+        <div class="ck-actions"><button class="linkbtn" type="button" data-drop="${a.j},${a.k}">Remove this answer</button>
+        ${others.length?`<span>If it was right, check ${others.join(" or ")}.</span>`:""}</div>`;
+    }else if(c.runs[0]){
+      const j=c.runs[0].j;
+      html=`<div class="ck-head"><svg><use href="#i-alert"/></svg><strong>Run ${j+1} doesn't fit the others</strong></div>
+        <p>Several of its answers clash with your other runs. Check that the car in the game really had <b>${fmtRun(s.runs[j])}</b>, or remove the run.</p>
+        <div class="ck-actions"><button class="btn sm" type="button" data-droprun="${j}">Remove run ${j+1}</button></div>`;
+    }else{
+      html=`<div class="ck-head"><svg><use href="#i-alert"/></svg><strong>Your answers don't add up</strong></div>
+        <p>More than one run disagrees with the rest. Check the practice runs below, or use Clear all to start this track again.</p>`;
+    }
+    el.className="check"; el.innerHTML=html; el.hidden=false;
+  }else if(fixed && fixed.slot===s){
+    const best=result.top[0], differs=best && best.s.some((v,i)=>v!==s.setup[i]);
+    el.className="check ok";
+    el.innerHTML=`<div class="ck-head"><svg><use href="#i-tick"/></svg><strong>Fixed. Your answers add up now.</strong></div>
+      ${differs?`<p>That changes the best next setup. If you haven't run the one on the sliders yet, switch to the new one.</p>
+      <div class="ck-actions"><button class="btn sm" type="button" data-usebest="1">Use the new setup</button><button class="linkbtn" type="button" data-keep="1">Keep mine</button></div>`:""}`;
+    el.hidden=false;
+  }else{ el.hidden=true; el.innerHTML=""; }
+}
 let shownCount=null, countAnim=0;
 function renderLeft(){
-  const n=result.count, el=$("left"), label=$("leftLabel"), out=$("leftCount");
+  const n=result.check?0:result.count, el=$("left"), label=$("leftLabel"), out=$("leftCount");
   const p=n<=0?1:1-Math.log(n)/Math.log(TOTAL);
   el.style.setProperty("--p",Math.max(.02,Math.min(1,p)).toFixed(3));
   el.classList.toggle("found",n===1);
   label.textContent = n===TOTAL ? "setups possible, nothing ruled out yet"
     : n===1 ? "setup left: this should be the one"
-    : n===0 ? "No setup fits every answer, so this is the closest"
+    : n===0 ? "No setup fits all your answers yet"
     : "of "+TOTAL.toLocaleString("en-US")+" setups left";
   out.hidden = n===0;
   const from=shownCount??n; shownCount=n;
@@ -1004,6 +1126,7 @@ function renderStatus(){
   let msg;
   if(note) msg=note;
   else if(done) msg=`<strong>All five areas are Optimal.</strong> Run ${s.runs.length} is the setup to keep.`;
+  else if(result.check) msg=`<strong>Something doesn't add up.</strong> <span class="muted">One of your answers clashes with the others. See Driver feedback to fix it.</span>`;
   else if(!s.runs.length){
     const onBase=preset(s.track).every((v,j)=>v===s.setup[j]);
     msg=onBase
@@ -1019,7 +1142,7 @@ function renderStatus(){
 function recompute(){ result=solve(cur()); }
 function renderAll(){
   recompute(); applyTeam();
-  renderTabs(); renderWeekend(); renderSectors(); renderSetup(); renderFeedback(); renderCands(); renderRuns(); renderStatus();
+  renderTabs(); renderWeekend(); renderSectors(); renderSetup(); renderFeedback(); renderCheck(); renderCands(); renderRuns(); renderStatus();
   save();
 }
 
@@ -1063,7 +1186,7 @@ async function findSetup(){
     if(navigator.vibrate) navigator.vibrate([12,40,12]);
     return;
   }
-  busy=true;
+  busy=true; fixed=null;
   if(anim){ btn.classList.add("busy"); setLabel(`Working out the next setup <span class="dots"><i></i><i></i><i></i></span>`); await sleep(520); }
   s.runs.push({s:s.setup.slice(),fb:s.fb.slice()});
   s.fb=[null,null,null,null,null];
@@ -1083,7 +1206,7 @@ async function findSetup(){
     if(anim){ await sleep(mobile?380:0); restart($("flag"),"go"); restart(document.querySelector(".weekend"),"won"); }
   }else{
     setLabel(`<svg class="tick"><use href="#i-tick"/></svg>Run ${s.runs.length} saved`);
-    if(mobile) $("hSetup").scrollIntoView({behavior,block:"start"});
+    if(mobile) (result.check ? $("check") : $("hSetup")).scrollIntoView({behavior,block:result.check?"center":"start"});
     if(anim){ await sleep(mobile?420:120); glide(from,to); }
   }
   await sleep(anim?1500:600);
@@ -1120,7 +1243,7 @@ function startSeason(slot,id){
 /* move drivers to a track; nothing is asked or lost, their runs wait for them */
 function moveTo(slots,id){
   slots.forEach(x=>goTrack(x,id));
-  shownCount=null; swapTrack=true; teamDraft=null;
+  shownCount=null; swapTrack=true; teamDraft=null; fixed=null;
   renderAll();
 }
 
@@ -1132,7 +1255,7 @@ $("tabs").addEventListener("click",ev=>{
     state.active=state.slots.length-1;
   }else state.active=+b.dataset.i;
   if(state.active===before) return;
-  teamDraft=null; editing=null; shownCount=null;
+  teamDraft=null; editing=null; shownCount=null; fixed=null;
   renderAll();
   /* the new driver's page slides in from the side of the tab you tapped */
   if(!reduced()){
@@ -1281,6 +1404,28 @@ $("seasonBtn").addEventListener("click",()=>{
 });
 $("lastBtn").addEventListener("click",()=>{ const l=lastRun(); if(l){ bump=changed(l.s); cur().setup=l.s.slice(); renderAll(); } });
 $("findBtn").addEventListener("click",findSetup);
+/* fixing a clash: change or drop the odd answer, or drop the run */
+$("check").addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b) return;
+  const s=cur();
+  if(b.dataset.fix){
+    const [j,k]=b.dataset.fix.split(",").map(Number);
+    if(s.runs[j].fb[k]===b.dataset.f) return;
+    s.runs[j].fb[k]=b.dataset.f; fixed={slot:s};
+  }else if(b.dataset.drop){
+    const [j,k]=b.dataset.drop.split(",").map(Number);
+    s.runs[j].fb[k]=null; fixed={slot:s};
+  }else if(b.dataset.droprun){
+    if(!confirm(`Remove run ${+b.dataset.droprun+1}?`)) return;
+    s.runs.splice(+b.dataset.droprun,1); fixed={slot:s};
+  }else if(b.dataset.usebest){
+    const next=result.top[0].s; bump=changed(next); s.setup=next.slice(); fixed=null;
+  }else if(b.dataset.keep){ fixed=null; }
+  else return;
+  if(navigator.vibrate) navigator.vibrate(10);
+  shownCount=null;
+  renderAll();
+});
 $("changes").addEventListener("click",ev=>{
   const b=ev.target.closest(".change"); if(!b) return;
   const i=+b.dataset.i;
@@ -1309,7 +1454,7 @@ $("clearAll").addEventListener("click",()=>{
   const base=preset(s.track);
   bump=changed(base);
   s.runs=[]; s.fb=[null,null,null,null,null]; s.setup=base;
-  shownCount=null; note=null;
+  shownCount=null; note=null; fixed=null;
   renderAll();
   if(navigator.vibrate) navigator.vibrate(10);
 });
@@ -1330,9 +1475,49 @@ $("themeBtn").addEventListener("click",()=>{
 });
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme);
 
+/* ---------- Your data: backup and restore ---------- */
+const today=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+$("backupBtn").addEventListener("click",async()=>{
+  const name=`pit-wall-backup-${today()}.json`;
+  const text=JSON.stringify({app:"pit-wall",version:1,saved:new Date().toISOString(),state},null,1);
+  const file=new File([text],name,{type:"application/json"});
+  /* phones get the share sheet (Save to Files, AirDrop...); computers get a download */
+  if(matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:"Pit Wall backup"}); return; }
+    catch(e){ if(e.name==="AbortError") return; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+});
+$("restoreBtn").addEventListener("click",()=>$("restoreFile").click());
+$("restoreFile").addEventListener("change",async ev=>{
+  const f=ev.target.files[0]; ev.target.value=""; if(!f) return;
+  let data=null;
+  try{ data=JSON.parse(await f.text()); }catch(e){}
+  const st=data && (data.state||data);
+  if(!validState(st)){ alert("That file isn't a Pit Wall backup, so nothing was changed."); return; }
+  const when=data.saved?new Date(data.saved).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}):"";
+  const n=st.slots.length;
+  if(!confirm(`Restore the backup${when?` from ${when}`:""}?\n\nIt has ${n} driver${n>1?"s":""}. Everything on this device is replaced by the backup.`)) return;
+  st.teams=Array.isArray(st.teams)?st.teams:[]; st.custom=Array.isArray(st.custom)?st.custom:[];
+  st.active=Math.min(Math.max(0,+st.active||0),st.slots.length-1);
+  state=st; builtFor=null; teamDraft=null; editing=null; fixed=null; shownCount=null;
+  save(); applyTheme();
+  note=`<strong>Backup restored.</strong> <span class="muted">${n} driver${n>1?"s":""} loaded.</span>`;
+  renderAll(); note=null;
+  scrollTo({top:0,behavior:reduced()?"auto":"smooth"});
+});
+{ /* iPhone and iPad in Safari: suggest the Home Screen, where data is never cleared */
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  const standalone=navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  $("installTip").hidden=!(ios && !standalone);
+}
+/* open with no signal; always load the newest version when online */
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
 applyTheme();
 renderAll();
-window.F1M={PARAMS,STATS,TRACKS,effects,solve,preset,feasible};
+window.F1M={PARAMS,STATS,TRACKS,effects,solve,preset,feasible,findSuspects};
 </script>
 </body>
 </html>
