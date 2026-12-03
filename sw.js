@@ -2,7 +2,7 @@
    The app opens with no signal, and shows the newest version whenever there
    is one: pages are always checked with the server first, and the saved copy
    is only used when the network can't be reached. */
-const CACHE = "pit-wall-v1";
+const CACHE = "pit-wall-v2";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", ev => {

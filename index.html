@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pit Wall: F1 Manager 2024 Setup Calculator</title>
-<meta name="description" content="Car setup calculator for F1 Manager 2024. Run the base setup, enter the driver's feedback, and get the next setup to try.">
-<meta name="theme-color" content="#1c2128">
+<title>Pit Wall: F1 Manager Setup Calculator</title>
+<meta name="description" content="Car setup calculator for F1 Manager 2024, 2023 and 2022. Run the base setup, enter the driver's feedback, and get the next setup to try.">
+<meta name="theme-color" content="#171b21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pit Wall">
@@ -18,20 +18,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
 <script>
-/* set the theme before first paint so there is no flash */
-try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if(t) document.documentElement.dataset.theme=t;}catch(e){}
+/* set the appearance and style before first paint so there is no flash */
+try{const st=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}"), r=document.documentElement;
+  if(st.style) r.dataset.style=st.style;
+  const t=st.style==="midnight"?"dark":st.theme; if(t) r.dataset.theme=t;}catch(e){}
 </script>
 <style>
 /* ---------- Tokens ----------
-   Graphite pit-wall screen (dark) or bright garage sheet (light).
-   Feedback uses timing-screen colours. --team follows the selected driver
-   and tints every surface. */
+   Base neutrals per appearance and style. Everything that carries the team
+   colour (--accent, --hero, the lightly tinted surfaces...) is computed in
+   applyColours(), which keeps the team's hue but sets a comfortable
+   brightness, so large areas never glare and text stays readable. */
 :root{
-  --ground0:#1c2128; --sheet0:#242a33; --sheet20:#2d343e; --rule0:#3a424e;
-  --ink:#eef1f5; --muted:#9aa4b2;
-  --purple:#b678ff; --green:#33d17f; --yellow:#ffd23f; --red:#ff5d5d; --on-timing:#14181d;
-  --band:rgba(182,120,255,.42);
-  --team:#e8132b; --on-team:#ffffff;
+  --ground0:#171b21; --sheet0:#20252d; --sheet20:#292f38; --rule0:#353c47;
+  --ink:#e9ecf1; --muted:#98a2b1;
+  --purple:#b291ff; --green:#45c98a; --yellow:#e9c46a; --red:#ef6b6b; --on-timing:#14181d;
+  --band:rgba(178,145,255,.42);
   --r-lg:16px; --r-sm:10px;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --ease-io:cubic-bezier(.77,0,.175,1);
@@ -40,47 +42,59 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --ground0:#e9edf1; --sheet0:#ffffff; --sheet20:#f1f3f6; --rule0:#d9dee5;
-    --ink:#12171d; --muted:#5b6573;
-    --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
-    --band:rgba(123,53,232,.28);
+    --ground0:#eef1f4; --sheet0:#ffffff; --sheet20:#f2f4f7; --rule0:#dde2e8;
+    --ink:#161b22; --muted:#5b6573;
+    --purple:#6d3fd6; --green:#1f7a4d; --yellow:#8a6100; --red:#c43b3b; --on-timing:#fff;
+    --band:rgba(109,63,214,.24);
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --ground0:#e9edf1; --sheet0:#ffffff; --sheet20:#f1f3f6; --rule0:#d9dee5;
-  --ink:#12171d; --muted:#5b6573;
-  --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
-  --band:rgba(123,53,232,.28);
+  --ground0:#eef1f4; --sheet0:#ffffff; --sheet20:#f2f4f7; --rule0:#dde2e8;
+  --ink:#161b22; --muted:#5b6573;
+  --purple:#6d3fd6; --green:#1f7a4d; --yellow:#8a6100; --red:#c43b3b; --on-timing:#fff;
+  --band:rgba(109,63,214,.24);
   color-scheme:light;
 }
-/* surfaces mix in the team colour; registering --team lets it blend between drivers */
-@property --team{syntax:"<color>";inherits:true;initial-value:#e8132b}
-@property --on-team{syntax:"<color>";inherits:true;initial-value:#ffffff}
-:root{
-  --ground:color-mix(in oklab,var(--team) 12%,var(--ground0));
-  --sheet:color-mix(in oklab,var(--team) 7%,var(--sheet0));
-  --sheet-2:color-mix(in oklab,var(--team) 12%,var(--sheet20));
-  --rule:color-mix(in oklab,var(--team) 18%,var(--rule0));
-  --glass:color-mix(in srgb,var(--on-team) 15%,transparent);
-  --glass-line:color-mix(in srgb,var(--on-team) 26%,transparent);
-  --hm:color-mix(in srgb,var(--on-team) 74%,transparent);
-  transition:--team 500ms ease,--on-team 500ms ease;
+/* Midnight: black and dim, for playing in the dark */
+:root[data-style="midnight"]{
+  --ground0:#000; --sheet0:#0c0d10; --sheet20:#15171b; --rule0:#24272d;
+  --ink:#d9dde3; --muted:#7f8794;
+  --purple:#9d84e6; --green:#3fae79; --yellow:#cbac5e; --red:#d06262; --on-timing:#0b0c0e;
+  --band:rgba(157,132,230,.36);
+  color-scheme:dark;
 }
+/* computed colours (defaults until applyColours() runs) */
+:root{
+  --ground:var(--ground0); --sheet:var(--sheet0); --sheet-2:var(--sheet20); --rule:var(--rule0);
+  --team:#d8434d; --accent:#d8434d; --on-accent:#fff; --accent-ink:#ef7a82;
+  --accent-soft:var(--sheet20); --accent-line:rgba(216,67,77,.4); --accent-wash:rgba(216,67,77,.07);
+  --hero:#5a1f25; --hero-2:#3f161b; --hero-ink:#fff; --hero-dim:rgba(255,255,255,.72);
+  --glass:rgba(255,255,255,.12); --glass-line:rgba(255,255,255,.22); --stripe:rgba(255,255,255,.05);
+  --glow:rgba(216,67,77,.10);
+}
+/* registered so they blend when you switch drivers */
+@property --accent{syntax:"<color>";inherits:true;initial-value:#d8434d}
+@property --hero{syntax:"<color>";inherits:true;initial-value:#5a1f25}
+@property --hero-2{syntax:"<color>";inherits:true;initial-value:#3f161b}
+@property --ground{syntax:"<color>";inherits:true;initial-value:#171b21}
+@property --sheet{syntax:"<color>";inherits:true;initial-value:#20252d}
+@property --sheet-2{syntax:"<color>";inherits:true;initial-value:#292f38}
+@property --glow{syntax:"<color>";inherits:true;initial-value:transparent}
+:root.blend{transition:--accent 500ms ease,--hero 500ms ease,--hero-2 500ms ease,--ground 500ms ease,--sheet 500ms ease,--sheet-2 500ms ease,--glow 500ms ease}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{background:var(--ground);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased;
-  transition:background-color 300ms ease,color 300ms ease}
+  transition:color 300ms ease}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(90% 45% at 85% 0%,color-mix(in srgb,var(--team) 30%,transparent),transparent 70%),
-             radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--purple) 12%,transparent),transparent 70%)}
+  background:radial-gradient(90% 45% at 85% 0%,var(--glow),transparent 70%)}
 button,select,input{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 select,input[type=text]{font-size:16px}
-:focus-visible{outline:2px solid var(--team);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 svg{display:block}
@@ -89,11 +103,13 @@ svg{display:block}
 
 /* ---------- Header ---------- */
 .top{display:flex;align-items:center;gap:12px;padding:16px 0 10px;padding-top:max(16px,env(safe-area-inset-top))}
-.mark{display:flex;align-items:baseline;gap:10px;margin:0;font-size:15px;font-weight:500;color:var(--muted)}
-.mark strong{color:var(--ink);font-size:24px;font-weight:800;letter-spacing:-.01em;font-variation-settings:"wdth" 62;text-transform:uppercase;font-style:italic}
+.brand{display:flex;align-items:center;gap:12px;margin:0;min-width:0}
+.brand .logo{width:38px;height:38px;flex-shrink:0;border-radius:10px;box-shadow:0 0 0 1px var(--rule)}
+.mark{display:flex;flex-direction:column;margin:0;font-size:13px;font-weight:500;color:var(--muted);line-height:1.2;min-width:0}
+.mark strong{color:var(--ink);font-size:22px;font-weight:800;letter-spacing:-.01em;font-variation-settings:"wdth" 62;text-transform:uppercase;font-style:italic;line-height:1}
 .top .sp{flex:1}
-.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);display:grid;place-items:center;
-  transition:transform 160ms var(--ease-out),border-color 150ms ease,background-color 300ms ease}
+.icon-btn{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);display:grid;place-items:center;
+  transition:transform 160ms var(--ease-out),border-color 150ms ease}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn svg{width:20px;height:20px}
 .icon-btn .sun,.icon-btn .moon{transition:transform 400ms var(--ease-out),opacity 200ms ease}
@@ -110,10 +126,11 @@ svg{display:block}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent}
 .btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
-.btn.go{position:relative;overflow:hidden;isolation:isolate;background:var(--team);border-color:var(--team);color:var(--on-team);
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.go{position:relative;overflow:hidden;isolation:isolate;background:var(--accent);border-color:var(--accent);color:var(--on-accent);
   font-weight:700;font-size:17px;padding:12px 22px;min-height:52px;border-radius:14px;
-  transition:transform 160ms var(--ease-out),background-color 300ms ease,border-color 300ms ease,color 300ms ease}
-@media (hover:hover){.btn.go:hover{filter:brightness(1.07)}}
+  transition:transform 160ms var(--ease-out),color 300ms ease}
+@media (hover:hover){.btn.go:hover,.btn.primary:hover{filter:brightness(1.06)}}
 .linkbtn{border:0;background:none;padding:0;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .linkbtn:hover{color:var(--ink)}
 
@@ -121,40 +138,42 @@ svg{display:block}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px;scroll-snap-type:x proximity}
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:11px 14px;border-radius:12px 12px 0 0;scroll-snap-align:start;
-  font-weight:600;color:var(--muted);white-space:nowrap;transition:color 150ms ease,background-color 200ms ease}
+  font-weight:600;color:var(--muted);white-space:nowrap;max-width:15em;transition:color 150ms ease}
+.tab .tn{overflow:hidden;text-overflow:ellipsis}
 @media (hover:hover){.tab:hover{color:var(--ink)}}
 .tab i{width:4px;height:16px;border-radius:2px;flex-shrink:0}
-.tab[aria-selected="true"]{background:var(--team);color:var(--on-team);transition:background-color 500ms ease,color 300ms ease}
-.tab[aria-selected="true"] i{background:var(--on-team)!important;opacity:.85}
+.tab[aria-selected="true"]{background:var(--hero);color:var(--hero-ink)}
+.tab[aria-selected="true"] i{background:var(--hero-ink)!important;opacity:.8}
 .tab.add{font-weight:500}
 
-/* ---------- Weekend card (the hero), painted in the team livery ---------- */
-.weekend{position:relative;overflow:hidden;padding:18px 20px 20px;border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);color:var(--on-team);
-  background:linear-gradient(140deg,var(--team) 0%,color-mix(in oklab,var(--team) 72%,#05070a) 100%);
-  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--team) 70%,transparent)}
+/* ---------- Weekend card (the hero) ---------- */
+.weekend{position:relative;overflow:hidden;padding:18px 20px 20px;border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);color:var(--hero-ink);
+  background:linear-gradient(140deg,var(--hero) 0%,var(--hero-2) 100%);box-shadow:0 18px 40px -24px var(--glow)}
 /* livery stripes, fading in from the right */
 .weekend::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(118deg,transparent 0 26px,color-mix(in srgb,var(--on-team) 9%,transparent) 26px 34px);
+  background:repeating-linear-gradient(118deg,transparent 0 26px,var(--stripe) 26px 34px);
   -webkit-mask-image:linear-gradient(to left,#000 0%,transparent 65%);mask-image:linear-gradient(to left,#000 0%,transparent 65%)}
+:root[data-style="carbon"] .weekend{box-shadow:inset 4px 0 0 var(--accent),0 0 0 1px var(--rule)}
+:root[data-style="carbon"] .weekend::after{display:none}
 .weekend > *{position:relative;z-index:1}
-.weekend :focus-visible{outline-color:var(--on-team)}
+.weekend :focus-visible{outline-color:var(--hero-ink)}
 .headrow{display:flex;align-items:flex-start;gap:12px}
 .where{flex:1;min-width:0}
-.round{font-weight:600;color:var(--hm);font-size:14px}
+.round{font-weight:600;color:var(--hero-dim);font-size:14px}
 /* the big track name is the track picker: a transparent select sits on top */
 .trackpick{position:relative;display:inline-flex;align-items:flex-end;gap:8px;max-width:100%;border-radius:8px}
-.trackpick:focus-within{outline:2px solid var(--on-team);outline-offset:4px}
+.trackpick:focus-within{outline:2px solid var(--hero-ink);outline-offset:4px}
 .trackpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .trackname{margin:0;font-size:clamp(44px,9vw,80px);line-height:.9;font-weight:800;letter-spacing:-.015em;
   font-variation-settings:"wdth" 62;text-transform:uppercase;overflow-wrap:anywhere}
-.trackpick .chev{width:22px;height:22px;flex-shrink:0;margin-bottom:6px;color:var(--hm)}
+.trackpick .chev{width:22px;height:22px;flex-shrink:0;margin-bottom:6px;color:var(--hero-dim)}
 .country{font-size:17px;font-weight:600;margin-top:6px}
 .swap{animation:swap 420ms var(--ease-out)}
 @keyframes swap{from{opacity:0;transform:translateX(18px);filter:blur(3px)}}
-.next{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--hm)}
-.next span.circle{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-line);display:grid;place-items:center;color:var(--on-team);
+.next{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--hero-dim)}
+.next span.circle{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-line);display:grid;place-items:center;color:var(--hero-ink);
   transition:transform 160ms var(--ease-out),border-color 150ms ease}
-@media (hover:hover){.next:hover span.circle{border-color:var(--hm)}}
+@media (hover:hover){.next:hover span.circle{border-color:var(--hero-dim)}}
 .next:active span.circle{transform:scale(.92)}
 .next svg{width:22px;height:22px}
 
@@ -162,42 +181,42 @@ svg{display:block}
 .driverrow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .driverrow .sp{flex:1}
 .driverpick{position:relative;flex:0 1 auto;display:flex;align-items:center;gap:10px;min-height:46px;min-width:0;max-width:100%;padding:0 14px 0 12px;
-  border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);color:var(--on-team);font-weight:650;transition:border-color 150ms ease}
-.driverpick:focus-within{border-color:var(--hm)}
-@media (hover:hover){.driverpick:hover{border-color:var(--hm)}}
-.driverpick .lab{font-size:12px;font-weight:600;color:var(--hm);margin-right:-2px}
+  border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);color:var(--hero-ink);font-weight:650;transition:border-color 150ms ease}
+.driverpick:focus-within{border-color:var(--hero-dim)}
+@media (hover:hover){.driverpick:hover{border-color:var(--hero-dim)}}
+.driverpick .lab{font-size:12px;font-weight:600;color:var(--hero-dim);margin-right:-2px}
 .driverpick .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.driverpick svg{width:16px;height:16px;color:var(--hm);flex-shrink:0}
+.driverpick svg{width:16px;height:16px;color:var(--hero-dim);flex-shrink:0}
 .driverpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#teamPick i{width:14px;height:14px;flex-shrink:0;border-radius:50%;background:var(--team);box-shadow:0 0 0 2px var(--on-team)}
-.weekend .editbtn{min-height:46px;border-radius:12px;background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
-.weekend .linkbtn{color:var(--hm)}
+#teamPick i{width:14px;height:14px;flex-shrink:0;border-radius:50%;background:var(--team);box-shadow:0 0 0 2px var(--hero-ink)}
+.weekend .editbtn{min-height:46px;border-radius:12px;background:var(--glass);border-color:var(--glass-line);color:var(--hero-ink)}
+.weekend .linkbtn{color:var(--hero-dim)}
 /* custom driver and team editors */
 .namefield{flex:1 1 100%;min-width:0;display:grid;gap:6px}
 .namefield:not([hidden]){animation:rise 320ms var(--ease-out)}
-.namefield input{width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass);color:var(--on-team);font-weight:600}
-.namefield input::placeholder{color:var(--hm)}
-.flabel{font-size:13px;font-weight:600;color:var(--hm)}
+.namefield input{width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass);color:var(--hero-ink);font-weight:600}
+.namefield input::placeholder{color:var(--hero-dim)}
+.flabel{font-size:13px;font-weight:600;color:var(--hero-dim)}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .sw{width:32px;height:32px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 1px var(--glass-line),inset 0 0 0 1px rgba(0,0,0,.12);
   transition:transform 200ms var(--ease-out),box-shadow 200ms ease}
 .sw:active{transform:scale(.9)}
 .sw.picker{position:relative;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
 .sw.picker input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;border:0;padding:0}
-.sw[aria-checked="true"],.sw.picker.on{transform:scale(1.1);box-shadow:0 0 0 2px var(--team),0 0 0 4px var(--on-team)}
+.sw[aria-checked="true"],.sw.picker.on{transform:scale(1.1);box-shadow:0 0 0 2px var(--hero),0 0 0 4px var(--hero-ink)}
 .teamactions{display:flex;align-items:center;gap:8px;margin-top:4px}
 .teamactions .sp{flex:1}
-.weekend .savebtn{min-height:42px;background:var(--on-team);color:var(--team);border-color:var(--on-team);font-weight:700}
+.weekend .savebtn{min-height:42px;background:var(--hero-ink);color:var(--hero);border-color:var(--hero-ink);font-weight:700}
 
 /* sector strip: last run's feedback, read like mini-sectors on a timing screen */
 .sectors{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:18px}
-.sector{position:relative;overflow:hidden;background:var(--glass);border-radius:6px;padding:8px 10px 9px;min-width:0;transition:background-color 300ms ease}
+.sector{position:relative;overflow:hidden;background:var(--glass);border-radius:6px;padding:8px 10px 9px;min-width:0}
 .sector .fill{position:absolute;inset:0;background:var(--c,transparent)}
 .sector b,.sector span{position:relative}
 .sector b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sector span{display:block;font-size:20px;font-weight:750;line-height:1.1;font-variation-settings:"wdth" 75}
-.sector:not([data-f]) span{color:var(--hm)}
-.sector[data-f]{color:var(--on-timing);box-shadow:0 0 0 1px color-mix(in srgb,#000 12%,transparent)}
+.sector:not([data-f]) span{color:var(--hero-dim)}
+.sector[data-f]{color:var(--on-timing);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .sector[data-f="o"]{--c:var(--purple)} .sector[data-f="g"]{--c:var(--green)}
 .sector[data-f="d"]{--c:var(--yellow)} .sector[data-f="b"]{--c:var(--red)}
 .sectors.fresh .fill{animation:sweep 520ms var(--ease-out) both;animation-delay:calc(var(--k) * 60ms)}
@@ -206,13 +225,13 @@ svg{display:block}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .verdict{margin:12px 0 0;font-size:15px;max-width:65ch}
 .verdict strong{font-weight:700}
-.verdict .muted{color:var(--hm)}
+.verdict .muted{color:var(--hero-dim)}
 /* chequered flag across the track card when every area is Optimal */
 .weekend > .flagwipe{position:absolute;top:-20%;bottom:-20%;left:0;width:60%;z-index:3;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(#fff 0 25%,#12161b 0 50%) 0 0/26px 26px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
 .weekend > .flagwipe.go{animation:wipe 1300ms var(--ease-io) forwards}
-@keyframes wipe{0%{opacity:.95;transform:translateX(-110%) skewX(-14deg)}100%{opacity:.95;transform:translateX(260%) skewX(-14deg)}}
+@keyframes wipe{0%{opacity:.9;transform:translateX(-110%) skewX(-14deg)}100%{opacity:.9;transform:translateX(260%) skewX(-14deg)}}
 .weekend.won .trackname{animation:won 700ms 500ms var(--ease-out) both}
 @keyframes won{40%{transform:scale(1.04)}}
 
@@ -220,10 +239,10 @@ svg{display:block}
 .grid{display:grid;gap:16px;grid-template-columns:1fr;margin-top:16px}
 @media (min-width:900px){.grid{grid-template-columns:1fr 1fr}}
 .stack{display:grid;gap:16px;margin-top:16px}
-.panel{background:var(--sheet);border-radius:var(--r-lg);min-width:0;transition:background-color 300ms ease}
+.panel{background:var(--sheet);border-radius:var(--r-lg);min-width:0}
 .phead{display:flex;align-items:baseline;gap:10px;padding:16px 18px 4px}
 .phead h2{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.phead h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--team)}
+.phead h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent)}
 .phead .sp{flex:1}
 .phead p{margin:0;font-size:14px;color:var(--muted)}
 .row{padding:12px 18px;border-top:1px solid var(--rule);transition:box-shadow 300ms ease,background-color 300ms ease}
@@ -237,12 +256,12 @@ svg{display:block}
 /* ---------- Setup rows ---------- */
 .value{display:inline-block;font-size:28px;font-weight:700;line-height:1;font-variation-settings:"wdth" 75}
 .value.bump{animation:bump 520ms var(--ease-out)}
-@keyframes bump{from{color:var(--team);transform:translateY(8px);opacity:.2}}
+@keyframes bump{from{color:var(--accent-ink);transform:translateY(8px);opacity:.2}}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px;font-size:13px;color:var(--muted)}
 /* what changed since the last run */
-.row.moved{box-shadow:inset 4px 0 0 var(--team);background:color-mix(in srgb,var(--team) 6%,transparent)}
+.row.moved{box-shadow:inset 4px 0 0 var(--accent);background:var(--accent-wash)}
 .delta{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);
-  background:color-mix(in srgb,var(--team) 24%,transparent);border:1px solid color-mix(in srgb,var(--team) 45%,transparent)}
+  background:var(--accent-soft);border:1px solid var(--accent-line)}
 .delta b{font-weight:750}
 .same{font-size:13px;color:var(--muted)}
 .basev{font-size:13px;color:var(--muted);margin-left:auto}
@@ -250,15 +269,15 @@ svg{display:block}
 .slide{display:flex;align-items:center;gap:10px;margin-top:8px}
 .track{position:relative;flex:1;min-width:0;height:40px;--thumb:26px}
 .track input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer}
-.track input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
-.track input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
-.track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-10px;border-radius:50%;background:var(--team);border:5px solid var(--sheet0);
+.track input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--fill),var(--rule) var(--fill))}
+.track input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--fill),var(--rule) var(--fill))}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-10px;border-radius:50%;background:var(--accent);border:5px solid var(--sheet0);
   box-shadow:0 0 0 1px var(--rule),0 2px 6px rgba(0,0,0,.25);transition:transform 160ms var(--ease-out)}
 .track input:active::-webkit-slider-thumb{transform:scale(1.12)}
-.track input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--team);border:5px solid var(--sheet0);box-shadow:0 0 0 1px var(--rule)}
+.track input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--accent);border:5px solid var(--sheet0);box-shadow:0 0 0 1px var(--rule)}
 .notch{position:absolute;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:var(--muted);border-radius:1px;pointer-events:none;
   left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
-.lastmark{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 55%,transparent);
+.lastmark{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed var(--muted);
   pointer-events:none;left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
 .step{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet-2);display:grid;place-items:center;
   transition:transform 160ms var(--ease-out),border-color 150ms ease,opacity 150ms ease}
@@ -268,31 +287,30 @@ svg{display:block}
 .step:disabled{opacity:.3;cursor:default;transform:none}
 
 /* ---------- Changes to make (checklist after each run) ---------- */
-.changes{margin:6px 18px 12px;border-radius:14px;background:color-mix(in srgb,var(--team) 14%,var(--sheet-2));border:1px solid color-mix(in srgb,var(--team) 35%,transparent);overflow:hidden}
+.changes{margin:6px 18px 12px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-line);overflow:hidden}
 .changes .ch-head{display:flex;align-items:baseline;gap:8px;padding:12px 14px 6px}
 .changes .ch-head strong{font-size:16px}
 .changes .ch-head span{font-size:13px;color:var(--muted);margin-left:auto}
-.change{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 14px;border-top:1px solid color-mix(in srgb,var(--team) 20%,transparent);
+.change{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 14px;border-top:1px solid var(--accent-line);
   transition:background-color 200ms ease,opacity 250ms ease}
-.change:active{background:color-mix(in srgb,var(--team) 12%,transparent)}
-.change .box{width:24px;height:24px;flex-shrink:0;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;color:var(--on-team);
+.change:active{background:var(--accent-wash)}
+.change .box{width:24px;height:24px;flex-shrink:0;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;
   transition:background-color 200ms ease,border-color 200ms ease,transform 200ms var(--ease-out)}
 .change .box svg{width:16px;height:16px;opacity:0;transform:scale(.5);transition:opacity 150ms ease,transform 250ms var(--ease-out)}
 .change .what{flex:1;min-width:0}
 .change .what b{display:block;font-weight:650}
 .change .what span{font-size:14px;color:var(--muted)}
 .change .what span em{font-style:normal;color:var(--ink);font-weight:700}
-.change .clicks{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:14px;white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--team);color:var(--on-team)}
+.change .clicks{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:14px;white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
 .change[aria-checked="true"]{opacity:.55}
 .change[aria-checked="true"] .box{background:var(--green);border-color:var(--green);transform:scale(1.05)}
 .change[aria-checked="true"] .box svg{opacity:1;transform:none;color:var(--on-timing)}
 .change[aria-checked="true"] .what b{text-decoration:line-through;text-decoration-thickness:2px}
-.changes .ch-done{padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--green);border-top:1px solid color-mix(in srgb,var(--team) 20%,transparent)}
+.changes .ch-done{padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--green);border-top:1px solid var(--accent-line)}
 
 /* ---------- Check your answers (shown when they can't all be true) ---------- */
-.check{margin:6px 18px 12px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--red) 12%,var(--sheet-2));
-  border:1px solid color-mix(in srgb,var(--red) 50%,transparent);animation:rise 320ms var(--ease-out)}
-.check.ok{background:color-mix(in srgb,var(--green) 12%,var(--sheet-2));border-color:color-mix(in srgb,var(--green) 50%,transparent)}
+.check{margin:6px 18px 12px;padding:14px;border-radius:14px;background:var(--sheet-2);border:1px solid var(--red);animation:rise 320ms var(--ease-out)}
+.check.ok{border-color:var(--green)}
 .ck-head{display:flex;align-items:center;gap:8px;font-size:16px}
 .ck-head svg{width:20px;height:20px;flex-shrink:0;color:var(--red)}
 .check.ok .ck-head svg{color:var(--green)}
@@ -306,7 +324,7 @@ svg{display:block}
 .check.ok .btn{background:var(--green);border-color:var(--green);color:var(--on-timing);font-weight:700}
 
 /* ---------- Feedback: segmented control with a sliding pill ---------- */
-.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--sheet-2);padding:4px;border-radius:12px;transition:background-color 300ms ease}
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--sheet-2);padding:4px;border-radius:12px}
 .seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:9px;background:var(--c,transparent);
   opacity:0;transform:translateX(calc(var(--i,0) * (100% + 4px))) scale(.9);
   transition:transform 380ms var(--ease-out),background-color 250ms ease,opacity 200ms ease;pointer-events:none}
@@ -315,7 +333,7 @@ svg{display:block}
 .seg[data-f="d"]{--c:var(--yellow);--i:2} .seg[data-f="b"]{--c:var(--red);--i:3}
 .chip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;min-height:40px;padding:4px 2px;
   font-weight:600;font-size:14px;color:var(--cc);transition:color 200ms ease,transform 160ms var(--ease-out)}
-@media (hover:hover){.chip:not([aria-pressed="true"]):hover{filter:brightness(1.2)}}
+@media (hover:hover){.chip:not([aria-pressed="true"]):hover{filter:brightness(1.15)}}
 .chip:active{transform:scale(.95)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc);flex-shrink:0;transition:opacity 200ms ease}
 .chip[data-f="o"]{--cc:var(--purple)} .chip[data-f="g"]{--cc:var(--green)} .chip[data-f="d"]{--cc:var(--yellow)} .chip[data-f="b"]{--cc:var(--red)}
@@ -334,14 +352,14 @@ svg{display:block}
 .lefttext b{color:var(--ink);font-weight:700;font-size:16px}
 .meter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
 .meter i{display:block;height:100%;width:100%;border-radius:3px;transform-origin:left;transform:scaleX(var(--p,0));
-  background:linear-gradient(90deg,var(--team),var(--purple));transition:transform 900ms var(--ease-out)}
+  background:linear-gradient(90deg,var(--accent),var(--purple));transition:transform 900ms var(--ease-out)}
 .left.found .meter i{background:var(--purple)}
 .btn.go .lbl{display:inline-flex;align-items:center;gap:8px}
 .btn.go .lbl.in{animation:lblin 340ms var(--ease-out)}
 @keyframes lblin{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
 .btn.go.busy{transform:scale(.98);cursor:progress}
 .btn.go.busy::after{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--on-team) 32%,transparent) 50%,transparent 75%);
+  background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.28) 50%,transparent 75%);
   animation:shimmer 650ms var(--ease-io) infinite}
 @keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .btn.go .dots{display:inline-flex;gap:4px}
@@ -363,8 +381,7 @@ td{border-bottom:1px solid var(--rule)}
 tbody tr:last-child td{border-bottom:0}
 th:first-child,td:first-child{text-align:left}
 td.v{font-weight:650;font-variation-settings:"wdth" 80;font-size:16px}
-td.diff{color:var(--team)}
-:root:not(.theme-dark) td.diff{filter:brightness(.8)}
+td.diff,.candcard .diff{color:var(--accent-ink)}
 td.split,th.split{border-left:1px solid var(--rule)}
 .tag{display:inline-block;min-width:64px;text-align:center;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:700;color:var(--on-timing)}
 .tag.o{background:var(--purple)} .tag.g{background:var(--green)} .tag.d{background:var(--yellow)} .tag.b{background:var(--red)}
@@ -382,10 +399,9 @@ td.split,th.split{border-left:1px solid var(--rule)}
 .candcard{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--rule)}
 .candcard:first-child{border-top:0}
 .candcard .vals{align-self:end;flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-weight:700;font-size:18px;font-variation-settings:"wdth" 75}
-.candcard .diff{color:var(--team)}
 .candcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
 
-/* ---------- Help / footer ---------- */
+/* ---------- Help, your data, footer ---------- */
 .removeslot{display:none;justify-content:center;margin-top:14px}
 details.help{margin-top:20px;max-width:65ch}
 details.help summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
@@ -394,12 +410,64 @@ details.help li{margin:6px 0}
 details.help p{color:var(--muted)}
 .data{margin-top:20px;padding:16px 18px;border-radius:var(--r-lg);background:var(--sheet);max-width:720px}
 .data h2{display:flex;align-items:center;gap:10px;margin:0;font-size:17px;font-weight:700}
-.data h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--team)}
+.data h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
 .data p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
 .data .tip{color:var(--ink)}
 .dataactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
-footer a{color:inherit}
+
+/* ---------- Settings sheet ---------- */
+dialog.sheet{border:0;padding:0;margin:auto;max-width:560px;width:calc(100% - 32px);max-height:calc(100dvh - 48px);border-radius:20px;
+  background:var(--sheet);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain}
+dialog.sheet::backdrop{background:rgba(6,8,11,.55);backdrop-filter:blur(2px)}
+dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
+@keyframes sheetin{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.sheet-in{padding:6px 20px 22px}
+.sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 0 10px;background:var(--sheet)}
+.sheet-head h2{margin:0;font-size:21px;font-weight:750;flex:1}
+.sheet h3{margin:20px 0 4px;font-size:15px;font-weight:700}
+.sheet .hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--sheet-2);padding:4px;border-radius:12px}
+.choice{border:0;background:transparent;border-radius:9px;min-height:40px;font-weight:600;color:var(--muted);transition:background-color 200ms ease,color 200ms ease}
+.choice[aria-checked="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.choices[data-locked="true"]{opacity:.5;pointer-events:none}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stylecard{display:grid;gap:8px;padding:10px;border-radius:14px;border:2px solid var(--rule);background:var(--sheet-2);text-align:left;transition:border-color 200ms ease,transform 160ms var(--ease-out)}
+.stylecard:active{transform:scale(.97)}
+.stylecard[aria-checked="true"]{border-color:var(--accent)}
+.stylecard b{font-size:14px}
+.stylecard small{font-size:12px;color:var(--muted);line-height:1.3}
+.stylecard .pv{height:54px;border-radius:9px;position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.1)}
+.stylecard .pv i{position:absolute;left:8px;right:8px;height:6px;border-radius:3px}
+.cals{display:grid;gap:6px}
+.calrow{display:flex;align-items:center;gap:6px}
+.calrow .cal{flex:1;min-width:0}
+.cal{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:var(--sheet-2);text-align:left;width:100%}
+.cal[aria-checked="true"]{border-color:var(--accent)}
+.cal .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex-shrink:0;display:grid;place-items:center}
+.cal[aria-checked="true"] .radio{border-color:var(--accent)}
+.cal[aria-checked="true"] .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.cal .ct{flex:1;min-width:0}
+.cal .ct b{display:block;font-weight:650}
+.cal .ct small{color:var(--muted);font-size:13px}
+.calnew{justify-content:center;border:2px dashed var(--rule);background:transparent;font-weight:600;color:var(--muted)}
+.caled{display:grid;gap:10px;scroll-margin-top:72px}
+.caled input[type=text]{width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet-2);font-weight:600}
+.trackchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.tchip{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet-2);text-align:left;font-size:14px;min-height:44px}
+.tchip .no{width:24px;height:24px;border-radius:7px;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:750;background:var(--rule);color:var(--muted)}
+.tchip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tchip[aria-pressed="true"] .no{background:var(--accent);color:var(--on-accent)}
+.tchip span.tl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caledactions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.caledactions .sp{flex:1}
+.caled .count{font-size:13px;color:var(--muted)}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--ground0);font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);
+  transition:opacity 220ms ease,transform 320ms var(--ease-out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Motion ---------- */
 /* switching drivers: the new driver's page slides in */
@@ -412,8 +480,8 @@ footer a{color:inherit}
 @media (max-width:640px){
   body{font-size:16px}
   .wrap{padding:0 12px calc(40px + env(safe-area-inset-bottom))}
-  .mark{flex-direction:column;gap:0}
-  .mark span{font-size:13px;margin-top:-2px}
+  .brand .logo{width:34px;height:34px}
+  .mark span{font-size:12px}
   .phead p{display:none}
   .weekend{padding:16px 16px 18px}
   .driverpick{flex:1 1 100%}
@@ -434,12 +502,20 @@ footer a{color:inherit}
   .hide-sm{display:none}
   .only-sm{display:block}
   .tablewrap{padding:0}
-  #presetBtn,#lastBtn{flex:1}
+  #presetBtn,#lastBtn,#seasonBtn,#copyBtn{flex:1 1 calc(50% - 4px);white-space:nowrap}
   .dock{flex-wrap:wrap;row-gap:10px;padding-bottom:18px}
   .dock .left{flex:1 1 100%}
   .dock .btn.go{flex:1}
   .dock .sp{display:none}
   .lefttext{display:flex;justify-content:space-between;gap:8px}
+  /* the settings sheet rises from the bottom on phones */
+  dialog.sheet{margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;max-height:calc(100dvh - 24px);padding-bottom:env(safe-area-inset-bottom)}
+  dialog.sheet[open]{animation:sheetup 380ms var(--ease-out)}
+  @keyframes sheetup{from{transform:translateY(100%)}}
+  .styles{grid-template-columns:1fr}
+  .stylecard{grid-template-columns:88px 1fr;align-items:center}
+  .stylecard .pv{grid-row:span 2;height:56px}
+  .trackchips{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -448,6 +524,10 @@ footer a{color:inherit}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="pw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c36"/><stop offset="1" stop-color="#0e1115"/></linearGradient></defs>
+  <symbol id="i-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="url(#pw-bg)"/><path d="M21 50.5 L27 15 H38 C47 15 50.6 20.2 49.2 27.2 C47.9 33.6 42.7 37 34.7 37 H25.2" fill="none" stroke="#f2f4f7" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="26.4" r="4.8" fill="#b291ff" stroke="#14171c" stroke-width="2.2"/><path d="M8.5 50.5h7.5M10.5 44.5h4" stroke="#45c98a" stroke-width="3.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" opacity=".45"/><circle cx="9" cy="7" r="2.3" fill="currentColor"/><circle cx="15.5" cy="12" r="2.3" fill="currentColor"/><circle cx="7.5" cy="17" r="2.3" fill="currentColor"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="currentColor"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -457,8 +537,9 @@ footer a{color:inherit}
 </svg>
 <div class="wrap">
   <header class="top">
-    <h1 class="mark"><strong>Pit Wall</strong><span>F1 Manager 2024 setup calculator</span></h1>
+    <h1 class="brand"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><span class="mark"><strong>Pit Wall</strong><span>F1 Manager setup calculator</span></span></h1>
     <div class="sp"></div>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light mode">
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -525,6 +606,7 @@ footer a{color:inherit}
         <button class="btn" id="presetBtn" type="button">Load base setup</button>
         <button class="btn ghost" id="lastBtn" type="button">Back to last run</button>
         <button class="btn" id="seasonBtn" type="button">Use last season's setup</button>
+        <button class="btn ghost" id="copyBtn" type="button">Copy setup</button>
       </div>
     </section>
 
@@ -564,6 +646,7 @@ footer a{color:inherit}
       <li>Press <strong>Find next setup</strong>. The run is saved and the sliders move to the next setup to try.</li>
       <li>Repeat until every area is purple (Optimal).</li>
     </ol>
+    <p>The settings button at the top (the three sliders) has the appearance, three styles, and the calendar: F1 Manager 2024, 2023 or 2022, or one you make yourself. Next track follows that calendar, and going past the last round starts a new season.</p>
     <p>The shaded band under each feedback area is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. On each slider, the small notch marks the base setup and the dashed ring marks the last run.</p>
     <p>If one of your answers can't be right alongside the others, a red card under Driver feedback points to it, says what the driver most likely said, and fixes it in one tap.</p>
   </details>
@@ -580,9 +663,38 @@ footer a{color:inherit}
   </section>
 
   <footer>
-    Unofficial fan tool, not associated with Formula 1 or Frontier Developments. Inspired by <a href="https://f1setup.it" rel="noopener">f1setup.it</a>.
+    Pit Wall is an unofficial fan tool. It isn't associated with Formula 1, F1 Manager or Frontier Developments.
   </footer>
 </div>
+
+<dialog class="sheet" id="settings" aria-labelledby="hSettings">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="hSettings">Settings</h2><button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
+    <h3>Appearance</h3>
+    <div class="choices" id="apprChoices" role="radiogroup" aria-label="Appearance">
+      <button class="choice" type="button" role="radio" data-appr="auto">Auto</button>
+      <button class="choice" type="button" role="radio" data-appr="light">Light</button>
+      <button class="choice" type="button" role="radio" data-appr="dark">Dark</button>
+    </div>
+    <h3>Style</h3>
+    <div class="styles" id="styleChoices" role="radiogroup" aria-label="Style"></div>
+    <h3>Calendar</h3>
+    <p class="hint" id="calIntro">Sets the round order for Next track. Pick your game's calendar, or make your own for a career save.</p>
+    <div class="cals" id="calList" role="radiogroup" aria-label="Calendar"></div>
+    <div class="caled" id="calEditor" hidden>
+      <input type="text" id="calName" maxlength="32" placeholder="Calendar name" aria-label="Calendar name" autocomplete="off">
+      <p class="hint">Tap the tracks in race order. Tap a numbered track to take it out. <span class="count" id="calCount"></span> <button class="linkbtn" id="calClear" type="button">Start empty</button></p>
+      <div class="trackchips" id="calTracks"></div>
+      <div class="caledactions">
+        <button class="btn primary" id="calSave" type="button">Save calendar</button>
+        <button class="btn ghost" id="calCancel" type="button">Cancel</button>
+        <span class="sp"></span>
+        <button class="linkbtn" id="calDelete" type="button">Delete calendar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -612,9 +724,10 @@ const SLACK = 0.0015;              // tolerance for the game's rounding
 const FB = [["o","Optimal"],["g","Great"],["d","Good"],["b","Bad"]];
 const FBNAME = {o:"Optimal",g:"Great",d:"Good",b:"Bad"};
 
-/* 2024 calendar. win and base are used only to build each track's base setup
-   (win = typical values per area, base = a fixed starting setup, 0..1).
-   The solver itself starts from every possible setup. */
+/* Every track in the F1 Manager games. win and base are used only to build
+   each track's base setup (win = the usual range of the driver's ideal per
+   area, base = a fixed starting setup, 0..1). The solver itself always starts
+   from every possible setup. */
 const TRACKS = [
   {id:"BH", name:"Bahrain",        place:"Sakhir",        win:[[.57,.61],[.33,.40],[.50,.57],[.35,.41],[.64,.70]]},
   {id:"SA", name:"Saudi Arabia",   place:"Jeddah",        win:[[.72,.79],[.08,.14],[.73,.76],[.10,.20],[.61,.74]]},
@@ -640,6 +753,13 @@ const TRACKS = [
   {id:"LV", name:"Las Vegas",      place:"Las Vegas",     base:[0,.214286,1,.375,.55]},
   {id:"QA", name:"Qatar",          place:"Lusail",        base:[.80,.571429,.25,.8125,.90]},
   {id:"AE", name:"Abu Dhabi",      place:"Yas Marina",    win:[[.45,.53],[.49,.62],[.48,.62],[.47,.69],[.44,.56]]},
+  {id:"FR", name:"France",         place:"Paul Ricard",   win:[[.58,.63],[.34,.44],[.50,.60],[.41,.56],[.62,.70]]},
+];
+/* each game's season, in race order; your own calendars are added in Settings */
+const GAME_CALENDARS = [
+  {id:"f1m24", name:"F1 Manager 2024", tracks:["BH","SA","AU","JP","CN","MIA","EMI","MC","CA","ES","AT","GB","HU","BE","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
+  {id:"f1m23", name:"F1 Manager 2023", tracks:["BH","SA","AU","AZ","MIA","EMI","MC","ES","CA","AT","GB","HU","BE","NL","IT","SG","JP","QA","US","MX","BR","LV","AE"]},
+  {id:"f1m22", name:"F1 Manager 2022", tracks:["BH","SA","AU","EMI","MIA","ES","MC","AZ","CA","GB","AT","FR","HU","BE","NL","IT","SG","JP","US","MX","BR","AE"]},
 ];
 /* 2024 grid as the game starts */
 const TEAMS = [
@@ -692,11 +812,11 @@ const inside = (iv,v) => iv.some(([a,b])=>v>=a-1e-9 && v<=b+1e-9);
 
 /* scan every legal setup: count the ones still possible, and rank them:
    setups inside every remaining range first, then closest to the middle of each range */
-function scan(ivs,skip,keep){
+function scan(ivs,skip,keep,sampleMax=0,rnd=Math.random){
   const tgt=ivs.map(iv=>{const w=widest(iv);return (w[0]+w[1])/2;});
   const n=PARAMS.map(p=>p.steps), W=STATS.map(s=>s.w.map((w,i)=>w/n[i])), B=STATS.map(s=>s.base);
   const skipSet=new Set(skip.map(s=>s.join()));
-  const top=[]; let count=0;
+  const top=[], sample=[]; let count=0;
   const e=[0,0,0,0,0];
   for(let a=0;a<=n[0];a++) for(let b=0;b<=n[1];b++) for(let c=0;c<=n[2];c++)
   for(let d=0;d<=n[3];d++) for(let t=0;t<=n[4];t++){
@@ -713,7 +833,14 @@ function scan(ivs,skip,keep){
       }
       if(out>1e-9){ ok=false; cost+=1e4*out*out+1; }
     }
-    if(ok) count++;
+    if(ok){
+      count++;
+      /* keep a fair random sample of the possible setups (reservoir sampling) */
+      if(sampleMax){
+        if(sample.length<sampleMax) sample.push({s:[a,b,c,d,t],e:e.slice()});
+        else { const j=Math.floor(rnd()*count); if(j<sampleMax) sample[j]={s:[a,b,c,d,t],e:e.slice()}; }
+      }
+    }
     if(top.length<keep || cost<top[top.length-1].cost){
       const s=[a,b,c,d,t];
       if(skipSet.size && skipSet.has(s.join())) continue;
@@ -722,7 +849,7 @@ function scan(ivs,skip,keep){
       if(top.length>keep) top.pop();
     }
   }
-  return {count,top,tgt};
+  return {count,top,tgt,sample};
 }
 /* When the answers can't all be true, find the odd one out. Every setup the
    driver's ideal could be is checked against every answer; a setup that breaks
@@ -764,9 +891,12 @@ function findSuspects(runs){
   };
 }
 const checkCache=new Map();
-function solve(slot){
+/* a fixed seed per set of runs, so the same answers always give the same pick */
+const seeded=runs=>{ let h=2166136261; for(const ch of JSON.stringify(runs.map(r=>[r.s,r.fb]))){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
+  let x=(h>>>0)%2147483646+1; return ()=>(x=(x*16807)%2147483647)/2147483647; };
+function solve(slot,withSample=false){
   const areas=STATS.map((_,k)=>feasible(k,slot.runs));
-  const res=scan(areas.map(a=>a.iv),slot.runs.map(r=>r.s),6);
+  const res=scan(areas.map(a=>a.iv),slot.runs.map(r=>r.s),6,withSample?2000:0,seeded(slot.runs));
   let check=null;
   if(slot.runs.length && (res.count===0 || areas.some(a=>a.conflict))){
     const key=JSON.stringify(slot.runs.map(r=>[r.s,r.fb]));
@@ -775,6 +905,46 @@ function solve(slot){
     if(check.exact>0) check=null;
   }
   return {areas,...res,check};
+}
+/* Smart pick: the next setup to try. From the setups that are still possible,
+   it chooses the one whose answers would split them most evenly (an answer of
+   all Optimal counts as finished), so every run rules out as much as it can.
+   The best few are then polished by trying each setting a click or two either
+   way. In simulated sessions this needs 5-9% fewer runs than aiming at the
+   middle of what's left. */
+function smartPick(slot,res){
+  const H=res.sample;
+  if(!H || !H.length || res.check) return res.top[0] && res.top[0].s;
+  if(res.count===1) return H[0].s;
+  const rnd=seeded(slot.runs), n=PARAMS.map(p=>p.steps), He=H.map(h=>h.e);
+  const ran=new Set(slot.runs.map(r=>r.s.join())), hist=new Uint32Array(1024);
+  const score=st=>{
+    const e=effects(st); hist.fill(0);
+    for(const h of He){ let code=0; for(let k=0;k<5;k++){ const d=Math.abs(e[k]-h[k]); code=code*4+(d<EDGE.g[0]?0:d<EDGE.d[0]?1:d<EDGE.b[0]?2:3); } hist[code]++; }
+    let t=0; for(let o=1;o<1024;o++) if(hist[o]) t+=hist[o]*hist[o];
+    return t/He.length;
+  };
+  const cands=new Map(), add=st=>{ const k=st.join(); if(!ran.has(k) && !cands.has(k)) cands.set(k,st); };
+  res.top.forEach(t=>add(t.s));
+  H.slice(0,600).forEach(h=>add(h.s));
+  for(let i=0;i<600;i++) add(n.map(m=>Math.floor(rnd()*(m+1))));
+  const ranked=[...cands.values()].map(st=>[score(st),st]).sort((x,y)=>x[0]-y[0]);
+  if(!ranked.length) return res.top[0] && res.top[0].s;
+  let best=ranked[0];
+  for(const start of ranked.slice(0,6)){
+    let cur=start, better=true, guard=0; const seen=new Set();
+    while(better && guard++<6){
+      better=false;
+      for(let q=0;q<5;q++) for(const d of [-2,-1,1,2]){
+        const v=cur[1][q]+d; if(v<0||v>n[q]) continue;
+        const t=cur[1].slice(); t[q]=v; const k=t.join();
+        if(ran.has(k)||seen.has(k)) continue; seen.add(k);
+        const sc=score(t); if(sc<cur[0]){ cur=[sc,t]; better=true; }
+      }
+    }
+    if(cur[0]<best[0]) best=cur;
+  }
+  return best[1];
 }
 const PRESET={};
 function preset(trackId){
@@ -790,12 +960,31 @@ function computePreset(trackId){
 const KEY="f1m24-setup-calc";
 const newSlot=(name,track="BH")=>({name,driver:"",track,setup:preset(track),fb:[null,null,null,null,null],runs:[]});
 const validState=s=>!!(s && Array.isArray(s.slots) && s.slots.length && s.slots.every(x=>x && TRACK[x.track] && Array.isArray(x.setup) && Array.isArray(x.runs)));
+/* repair anything odd in saved or restored data, so the page never breaks on it */
+const clampSetup=(v,track)=>Array.isArray(v)&&v.length===5 ? PARAMS.map((p,i)=>Math.max(0,Math.min(p.steps,Math.round(+v[i]||0)))) : preset(track);
+const cleanFb=fb=>PARAMS.map((_,k)=>Array.isArray(fb)&&FBNAME[fb[k]]?fb[k]:null);
+function normalize(st){
+  const fix=(o,track)=>{ o.setup=clampSetup(o.setup,track); o.fb=cleanFb(o.fb);
+    o.runs=(Array.isArray(o.runs)?o.runs:[]).filter(r=>r&&Array.isArray(r.s)).map(r=>({s:clampSetup(r.s,track),fb:cleanFb(r.fb)})); };
+  st.slots.forEach(x=>{
+    fix(x,x.track);
+    if(x.saved && typeof x.saved==="object") for(const k of Object.keys(x.saved)){ if(TRACK[k]) fix(x.saved[k],k); else delete x.saved[k]; }
+    if(x.prev && typeof x.prev==="object") for(const k of Object.keys(x.prev)){ if(TRACK[k]) x.prev[k]=clampSetup(x.prev[k],k); else delete x.prev[k]; }
+  });
+  st.teams=(Array.isArray(st.teams)?st.teams:[]).filter(t=>t&&t.name&&/^#[0-9a-f]{6}$/i.test(t.color));
+  st.custom=(Array.isArray(st.custom)?st.custom:[]).filter(c=>c&&c.name);
+  st.calendars=(Array.isArray(st.calendars)?st.calendars:[]).filter(c=>c&&c.id&&Array.isArray(c.tracks))
+    .map(c=>({id:String(c.id),name:String(c.name||"My calendar"),tracks:c.tracks.filter(t=>TRACK[t])})).filter(c=>c.tracks.length);
+  if(!["livery","carbon","midnight"].includes(st.style)) st.style="livery";
+  st.active=Math.min(Math.max(0,Math.floor(+st.active)||0),st.slots.length-1);
+  return st;
+}
 function load(){
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
-    if(validState(s)) return s;
+    if(validState(s)) return normalize(s);
   }catch(e){}
-  return {active:0,theme:null,slots:[newSlot("Driver 1"),newSlot("Driver 2")]};
+  return normalize({active:0,theme:null,slots:[newSlot("Driver 1"),newSlot("Driver 2")]});
 }
 let state=load();
 let result=null;      // solver output for the active car
@@ -808,8 +997,9 @@ const slotName=(s,i)=>s.driver && DRIVER_TEAM[s.driver] ? s.driver : (s.name||"D
 /* grid drivers use their team; custom drivers use the team colour picked for them */
 const TEAM_BY_NAME=Object.fromEntries(TEAMS.map(([team,color])=>[team,{team,color}]));
 const CUSTOM_COLOR="#e8132b";
-if(!Array.isArray(state.teams)) state.teams=[];
 const userTeam=n=>state.teams.find(t=>t.name===n);
+const calendars=()=>[...GAME_CALENDARS,...state.calendars];
+const calendar=()=>calendars().find(c=>c.id===state.calendar)||GAME_CALENDARS[0];
 /* a slot's team: the one picked for it, else the grid driver's 2024 team */
 const slotTeam=s=>{
   if(s.team){
@@ -819,7 +1009,6 @@ const slotTeam=s=>{
   return s.driver && DRIVER_TEAM[s.driver] ? DRIVER_TEAM[s.driver] : null;
 };
 const slotColor=s=>{ const t=slotTeam(s); return t?t.color:CUSTOM_COLOR; };
-if(!Array.isArray(state.custom)) state.custom=[];
 const lastRun=()=>{const r=cur().runs;return r.length?r[r.length-1]:null;};
 
 /* ============ Rendering ============ */
@@ -833,32 +1022,90 @@ let builtFor=null;      // which slot the feedback rows were built for
 
 function restart(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
-/* accent follows the selected driver's team colour */
-function teamInk(hex){
-  const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});
-  const L=.2126*c[0]+.7152*c[1]+.0722*c[2];
-  return L>.25?"#14181d":"#ffffff";
+/* ---------- Colour ----------
+   The page follows the selected driver's team colour, but never paints it
+   raw across big areas: the team's hue is kept while its lightness is set
+   for comfort (OKLab), and text colours are picked for contrast. */
+const hexRgb=h=>{ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; };
+const lin=c=>{ c/=255; return c<=.04045?c/12.92:((c+.055)/1.055)**2.4; };
+const unlin=c=>Math.round(255*Math.max(0,Math.min(1,c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055)));
+function oklab(h){
+  const [r,g,b]=hexRgb(h).map(lin);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*q, 1.9779984951*l-2.428592205*m+.4505937099*q, .0259040371*l+.7827717662*m-.808675766*q];
 }
-function applyTeam(){
-  const s=cur(), d=teamDraft?{color:teamDraft.color}:slotTeam(s);
-  const root=document.documentElement.style;
-  if(d){ root.setProperty("--team",d.color); root.setProperty("--on-team",teamInk(d.color)); }
-  else { root.removeProperty("--team"); root.removeProperty("--on-team"); }
+function fromOklab(L,a,b){
+  /* if the colour can't be shown on screen, ease off its colourfulness until it can */
+  for(let i=0;i<12;i++){
+    const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, q=(L-.0894841775*a-1.291485548*b)**3;
+    const rgb=[4.0767416621*l-3.3077115913*m+.2309699292*q, -1.2684380046*l+2.6097574011*m-.3413193965*q, -.0041960863*l-.7034186147*m+1.707614701*q];
+    if(i===11 || rgb.every(v=>v>=-.001&&v<=1.001)) return "#"+rgb.map(v=>unlin(v).toString(16).padStart(2,"0")).join("");
+    a*=.9; b*=.9;
+  }
+}
+const tone=(h,L,c=1)=>{ const [,a,b]=oklab(h); return fromOklab(L,a*c,b*c); };
+/* the team's hue at lightness L, with its colourfulness capped at maxC so neon colours calm down */
+const toneC=(h,L,maxC)=>{ const [,a,b]=oklab(h), C=Math.hypot(a,b), k=C>maxC?maxC/C:1; return fromOklab(L,a*k,b*k); };
+/* the weekend card colours for a style; also used for the previews in Settings */
+function heroColours(team,style,dark,ink){
+  if(style==="carbon") return [null,null,ink];
+  if(style==="midnight") return [toneC(team,.3,.07),toneC(team,.22,.055),"#e3e6eb"];
+  if(dark) return [toneC(team,.42,.11),toneC(team,.31,.09),"#ffffff"];
+  return [toneC(team,.93,.045),toneC(team,.87,.07),"#161b22"];
+}
+const mixHex=(x,y,t)=>{ const A=oklab(x),B=oklab(y); return fromOklab(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t); };
+const rgba=(h,a)=>`rgba(${hexRgb(h).join(",")},${a})`;
+const lum=h=>{ const [r,g,b]=hexRgb(h).map(lin); return .2126*r+.7152*g+.0722*b; };
+const contrast=(x,y)=>{ const a=lum(x)+.05, b=lum(y)+.05; return a>b?a/b:b/a; };
+const inkOn=h=>contrast(h,"#ffffff")>=contrast(h,"#14181d")?"#ffffff":"#14181d";
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function applyColours(){
+  const root=document.documentElement, css=getComputedStyle(root), base=k=>css.getPropertyValue(k).trim();
+  const style=state.style, dark=isDark(), night=style==="midnight";
+  const team=teamDraft?teamDraft.color:slotColor(cur()), L=oklab(team)[0];
+  const ink=base("--ink"), g0=base("--ground0"), s0=base("--sheet0"), s2=base("--sheet20"), r0=base("--rule0");
+  /* accent: buttons and slider fills, bright enough to see but never glaring */
+  const accent=toneC(team, dark?clamp(L,night?.5:.6,night?.62:.72):clamp(L,.47,.58), night?.12:.15);
+  const accentInk=toneC(team, dark?Math.max(L,night?.7:.76):Math.min(L,.48), night?.12:.15);
+  /* surfaces get a faint tint of the team in Livery only */
+  const tint=style==="livery";
+  const ground=tint?mixHex(g0,accent,dark?.05:.035):g0, sheet=tint?mixHex(s0,accent,dark?.035:.02):s0;
+  const sheet2=tint?mixHex(s2,accent,dark?.05:.035):s2, rule=tint?mixHex(r0,accent,dark?.09:.07):r0;
+  /* the weekend card: a deep version of the team colour in dark mode, a soft one in light mode */
+  let [hero,hero2,heroInk]=heroColours(team,style,dark,ink);
+  if(style==="carbon"){ hero=s0; hero2=s0; }
+  const set={"--team":team,"--accent":accent,"--on-accent":inkOn(accent),"--accent-ink":accentInk,
+    "--accent-soft":mixHex(sheet2,accent,dark?.16:.12),"--accent-line":rgba(accent,dark?.42:.36),"--accent-wash":rgba(accent,dark?.08:.06),
+    "--ground":ground,"--sheet":sheet,"--sheet-2":sheet2,"--rule":rule,
+    "--hero":hero,"--hero-2":hero2,"--hero-ink":heroInk,"--hero-dim":rgba(heroInk,.72),
+    "--glass":rgba(heroInk,style==="carbon"?.06:.12),"--glass-line":rgba(heroInk,style==="carbon"?.16:.22),"--stripe":rgba(heroInk,.05),
+    "--glow":tint?rgba(accent,dark?.10:.08):"rgba(0,0,0,0)"};
+  for(const [k,v] of Object.entries(set)) root.style.setProperty(k,v);
+  document.querySelector('meta[name="theme-color"]').content=ground;
+}
+/* blend the colours for a moment when the driver changes */
+function blendColours(){
+  const root=document.documentElement;
+  if(reduced()) return;
+  root.classList.add("blend"); clearTimeout(blendColours.t);
+  blendColours.t=setTimeout(()=>root.classList.remove("blend"),650);
 }
 function renderTabs(){
   $("tabs").innerHTML=state.slots.map((s,i)=>
-    `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" data-i="${i}"><i style="background:${slotColor(s)}"></i>${esc(slotName(s,i))}</button>`
+    `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" data-i="${i}"><i style="background:${slotColor(s)}"></i><span class="tn">${esc(slotName(s,i))}</span></button>`
   ).join("")+`<button class="tab add" type="button" data-add="1">+ Add driver</button>`;
 }
 function renderWeekend(){
-  const s=cur(), t=TRACK[s.track], i=TRACKS.indexOf(t), idx=state.slots.indexOf(s);
+  const s=cur(), t=TRACK[s.track], cal=calendar(), i=cal.tracks.indexOf(s.track);
   const d=s.driver && DRIVER_TEAM[s.driver];
-  $("roundNo").textContent=`Season ${s.season||1}, round ${i+1} of ${TRACKS.length}`;
+  $("roundNo").textContent=i>=0?`Season ${s.season||1}, round ${i+1} of ${cal.tracks.length}`:`Season ${s.season||1}, not on the ${cal.name} calendar`;
   $("trackName").textContent=t.place;
   $("country").textContent=t.name;
   if(swapTrack && !reduced()){ restart($("trackName"),"swap"); restart($("country"),"swap"); }
   swapTrack=false;
-  $("trackSel").innerHTML=TRACKS.map((t,i)=>`<option value="${t.id}">${i+1}. ${esc(t.name)}, ${esc(t.place)}</option>`).join("");
+  const others=TRACKS.filter(x=>!cal.tracks.includes(x.id));
+  $("trackSel").innerHTML=`<optgroup label="${esc(cal.name)}">`+cal.tracks.map((id,n)=>`<option value="${id}">${n+1}. ${esc(TRACK[id].name)}, ${esc(TRACK[id].place)}</option>`).join("")+`</optgroup>`
+    +(others.length?`<optgroup label="Other tracks">${others.map(x=>`<option value="${x.id}">${esc(x.name)}, ${esc(x.place)}</option>`).join("")}</optgroup>`:"");
   $("trackSel").value=s.track;
   const mine=state.custom, saved=!d && mine.some(c=>c.name===s.name);
   $("driverSel").innerHTML=`<option value="">New driver…</option>`
@@ -1086,7 +1333,7 @@ function renderCheck(){
     }
     el.className="check"; el.innerHTML=html; el.hidden=false;
   }else if(fixed && fixed.slot===s){
-    const best=result.top[0], differs=best && best.s.some((v,i)=>v!==s.setup[i]);
+    const best=fixed.best, differs=!!best && best.some((v,i)=>v!==s.setup[i]);
     el.className="check ok";
     el.innerHTML=`<div class="ck-head"><svg><use href="#i-tick"/></svg><strong>Fixed. Your answers add up now.</strong></div>
       ${differs?`<p>That changes the best next setup. If you haven't run the one on the sliders yet, switch to the new one.</p>
@@ -1141,7 +1388,7 @@ function renderStatus(){
 }
 function recompute(){ result=solve(cur()); }
 function renderAll(){
-  recompute(); applyTeam();
+  recompute(); applyColours();
   renderTabs(); renderWeekend(); renderSectors(); renderSetup(); renderFeedback(); renderCheck(); renderCands(); renderRuns(); renderStatus();
   save();
 }
@@ -1186,15 +1433,15 @@ async function findSetup(){
     if(navigator.vibrate) navigator.vibrate([12,40,12]);
     return;
   }
-  busy=true; fixed=null;
+  busy=true; fixed=null; clearTimeout(findSetup.label);
   if(anim){ btn.classList.add("busy"); setLabel(`Working out the next setup <span class="dots"><i></i><i></i><i></i></span>`); await sleep(520); }
   s.runs.push({s:s.setup.slice(),fb:s.fb.slice()});
   s.fb=[null,null,null,null,null];
   freshSectors=true;
-  recompute();
+  result=solve(s,true);
   const last=lastRun(), done=last.fb.every(f=>f==="o");
   const from=s.setup.slice();
-  if(!done && result.top.length) s.setup=result.top[0].s.slice();
+  if(!done){ const next=smartPick(s,result); if(next) s.setup=next.slice(); }
   const to=s.setup.slice();
   renderAll();
   btn.classList.remove("busy");
@@ -1209,9 +1456,11 @@ async function findSetup(){
     if(mobile) (result.check ? $("check") : $("hSetup")).scrollIntoView({behavior,block:result.check?"center":"start"});
     if(anim){ await sleep(mobile?420:120); glide(from,to); }
   }
-  await sleep(anim?1500:600);
+  /* the run is saved: the page is usable again straight away, and the
+     "Run 3 saved" label turns back on its own a moment later */
   busy=false;
-  setLabel(done?"All Optimal":"Find next setup");
+  clearTimeout(findSetup.label);
+  findSetup.label=setTimeout(()=>{ if(!busy) setLabel(done?"All Optimal":"Find next setup"); },anim?1500:600);
 }
 /* Each driver keeps their own runs for every track. Leaving a track tucks
    its runs away; coming back restores them, so tracks never mix. */
@@ -1248,7 +1497,7 @@ function moveTo(slots,id){
 }
 
 $("tabs").addEventListener("click",ev=>{
-  const b=ev.target.closest("button"); if(!b) return;
+  const b=ev.target.closest("button"); if(!b || busy) return;
   const before=state.active;
   if(b.dataset.add){
     state.slots.push(newSlot("Driver "+(state.slots.length+1),cur().track));
@@ -1256,6 +1505,7 @@ $("tabs").addEventListener("click",ev=>{
   }else state.active=+b.dataset.i;
   if(state.active===before) return;
   teamDraft=null; editing=null; shownCount=null; fixed=null;
+  blendColours();
   renderAll();
   /* the new driver's page slides in from the side of the tab you tapped */
   if(!reduced()){
@@ -1309,12 +1559,14 @@ function retagTeam(from,to){
   state.custom.forEach(x=>{ if(x.team===from) x.team=to; });
 }
 $("teamSel").addEventListener("change",ev=>{
+  if(busy){ renderWeekend(); return; }
   const s=cur(), v=ev.target.value, d=s.driver && DRIVER_TEAM[s.driver];
   if(v==="new"){ openTeamEditor(null); return; }
   if(v.startsWith("u:")) s.team=v.slice(2);
   else s.team = d && d.team===v ? "" : v;
   teamDraft=null;
   if(state.custom.some(c=>c.name===s.name) && !d) rememberCustom(s);
+  blendColours();
   renderAll();
 });
 $("teamNameIn").addEventListener("input",ev=>{ teamDraft.name=ev.target.value; $("teamLabel").textContent=teamDraft.name||"New team"; });
@@ -1325,7 +1577,7 @@ $("teamColors").addEventListener("click",ev=>{
 });
 $("teamColors").addEventListener("input",ev=>{
   if(ev.target.id!=="anyColor") return;
-  teamDraft.color=ev.target.value; applyTeam();
+  teamDraft.color=ev.target.value; applyColours();
   $("teamColors").querySelectorAll(".sw[data-color]").forEach(x=>x.setAttribute("aria-checked","false"));
 });
 $("teamColors").addEventListener("change",ev=>{ if(ev.target.id==="anyColor") renderAll(); });
@@ -1353,31 +1605,37 @@ $("deleteTeam").addEventListener("click",()=>{
   closeTeamEditor();
 });
 $("driverSel").addEventListener("change",ev=>{
+  if(busy){ renderWeekend(); return; }
   const s=cur(), v=ev.target.value;
   if(v.startsWith("c:")){ const c=state.custom.find(c=>c.name===v.slice(2)); s.driver=""; s.name=c.name; s.team=c.team; }
   else if(v){ s.driver=v; s.team=""; }
   else { s.driver=""; s.name=""; s.team=""; }
   editing=v?null:s;   // a new driver keeps its editor open until Enter
   teamDraft=null;
+  blendColours();
   renderAll();
   if(!v) $("carName").focus();
 });
 /* each driver has their own track */
-$("trackSel").addEventListener("change",ev=>moveTo([cur()],ev.target.value));
-/* next race weekend: drivers who were at this track move on together */
+$("trackSel").addEventListener("change",ev=>{ if(busy){ renderWeekend(); return; } moveTo([cur()],ev.target.value); });
+/* next race weekend, in calendar order: drivers who were at this track move on together */
 $("nextTrack").addEventListener("click",()=>{
-  const from=cur().track, i=TRACKS.findIndex(t=>t.id===from), group=state.slots.filter(x=>x.track===from);
-  if(i+1>=TRACKS.length){
-    group.forEach(x=>startSeason(x,TRACKS[0].id));
+  if(busy) return;
+  const order=calendar().tracks, from=cur().track, i=order.indexOf(from), group=state.slots.filter(x=>x.track===from);
+  if(i>=0 && i+1>=order.length){
+    group.forEach(x=>startSeason(x,order[0]));
     shownCount=null; swapTrack=true; teamDraft=null;
     note=`<strong>New season.</strong> <span class="muted">Every track starts fresh. Where you finished last year is one tap away under Setup.</span>`;
     renderAll(); note=null;
-  }else moveTo(group,TRACKS[i+1].id);
+  }else moveTo(group,order[i<0?0:i+1]);
 });
 function removeSlot(){
+  if(busy) return;
   if(state.slots.length<2 || !confirm(`Remove ${slotName(cur(),state.active)} and their runs?`)) return;
   state.slots.splice(state.active,1);
   state.active=Math.max(0,state.active-1);
+  teamDraft=null; editing=null; fixed=null; shownCount=null;
+  blendColours();
   renderAll();
 }
 $("removeCar").addEventListener("click",removeSlot);
@@ -1406,7 +1664,7 @@ $("lastBtn").addEventListener("click",()=>{ const l=lastRun(); if(l){ bump=chang
 $("findBtn").addEventListener("click",findSetup);
 /* fixing a clash: change or drop the odd answer, or drop the run */
 $("check").addEventListener("click",ev=>{
-  const b=ev.target.closest("button"); if(!b) return;
+  const b=ev.target.closest("button"); if(!b || busy) return;
   const s=cur();
   if(b.dataset.fix){
     const [j,k]=b.dataset.fix.split(",").map(Number);
@@ -1419,9 +1677,11 @@ $("check").addEventListener("click",ev=>{
     if(!confirm(`Remove run ${+b.dataset.droprun+1}?`)) return;
     s.runs.splice(+b.dataset.droprun,1); fixed={slot:s};
   }else if(b.dataset.usebest){
-    const next=result.top[0].s; bump=changed(next); s.setup=next.slice(); fixed=null;
+    const next=fixed && fixed.best; if(!next) return;
+    bump=changed(next); s.setup=next.slice(); fixed=null;
   }else if(b.dataset.keep){ fixed=null; }
   else return;
+  if(fixed){ const r=solve(s,true); fixed.best=r.check?null:smartPick(s,r); }
   if(navigator.vibrate) navigator.vibrate(10);
   shownCount=null;
   renderAll();
@@ -1448,6 +1708,7 @@ $("runs").addEventListener("click",ev=>{
 });
 /* Clear all: this driver's feedback and runs at this track, back to the base setup */
 $("clearAll").addEventListener("click",()=>{
+  if(busy) return;
   const s=cur(), name=slotName(s,state.active), where=TRACK[s.track].name;
   const runs=s.runs.length;
   if(!confirm(`Clear all for ${name} at ${where}?\n\nThis removes the feedback you've tapped${runs?` and ${runs} practice run${runs>1?"s":""}`:""}, and puts the sliders back on the base setup.`)) return;
@@ -1459,21 +1720,124 @@ $("clearAll").addEventListener("click",()=>{
   if(navigator.vibrate) navigator.vibrate(10);
 });
 
-/* ---------- Light / dark ---------- */
-const isDark=()=>state.theme ? state.theme==="dark" : !matchMedia("(prefers-color-scheme: light)").matches;
+/* ---------- Appearance and style ---------- */
+const isDark=()=>state.style==="midnight" || (state.theme ? state.theme==="dark" : !matchMedia("(prefers-color-scheme: light)").matches);
 function applyTheme(){
-  const root=document.documentElement;
-  if(state.theme) root.dataset.theme=state.theme; else delete root.dataset.theme;
+  const root=document.documentElement, t=state.style==="midnight"?"dark":state.theme;
+  root.dataset.style=state.style;
+  if(t) root.dataset.theme=t; else delete root.dataset.theme;
   root.classList.toggle("theme-dark",isDark());
   $("themeBtn").setAttribute("aria-label",isDark()?"Switch to light mode":"Switch to dark mode");
-  document.querySelector('meta[name="theme-color"]').content=isDark()?"#1c2128":"#e9edf1";
+  applyColours();
 }
+const withFade=fn=>{ if(document.startViewTransition && !reduced()) document.startViewTransition(fn); else fn(); };
 $("themeBtn").addEventListener("click",()=>{
-  state.theme=isDark()?"light":"dark"; save();
-  if(document.startViewTransition && !reduced()) document.startViewTransition(applyTheme);
-  else applyTheme();
+  const goLight=isDark();
+  state.theme=goLight?"light":"dark";
+  if(goLight && state.style==="midnight") state.style="livery";
+  save(); withFade(()=>{ applyTheme(); renderSettings(); });
 });
-matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme);
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{ applyTheme(); renderSettings(); });
+
+/* ---------- Settings: appearance, style, calendar ---------- */
+let calDraft=null;   // {id, name, tracks} while a calendar is being made or edited
+const STYLES=[
+  ["livery","Livery","Calm team colours on the weekend card"],
+  ["carbon","Carbon","Neutral, with the team colour only as an accent"],
+  ["midnight","Midnight","Black and dim, for playing in the dark"],
+];
+function stylePreview(id){
+  const team=slotColor(cur()), night=id==="midnight";
+  const [ha,hb]=heroColours(team,id,true,"#fff"), a=ha||"#2a3039", b=hb||"#2a3039";
+  return `<span class="pv" style="background:${night?"#000":"#171b21"}" aria-hidden="true">
+    <i style="top:8px;height:22px;border-radius:6px;background:linear-gradient(140deg,${a},${b});${id==="carbon"?`box-shadow:inset 3px 0 0 ${toneC(team,.65,.15)}`:""}"></i>
+    <i style="top:38px;right:auto;width:38%;background:${night?"#3fae79":"#45c98a"}"></i>
+    <i style="top:38px;left:auto;width:30%;background:${night?"#9d84e6":"#b291ff"}"></i></span>`;
+}
+function renderSettings(){
+  const appr=state.style==="midnight"?"dark":(state.theme||"auto");
+  $("apprChoices").dataset.locked=String(state.style==="midnight");
+  $("apprChoices").querySelectorAll(".choice").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.appr===appr)));
+  $("styleChoices").innerHTML=STYLES.map(([id,name,desc])=>
+    `<button class="stylecard" type="button" role="radio" aria-checked="${state.style===id}" data-style="${id}">${stylePreview(id)}<b>${name}</b><small>${desc}</small></button>`).join("");
+  const active=calendar().id;
+  $("calList").innerHTML=calendars().map(c=>{
+    const own=!GAME_CALENDARS.includes(c), n=c.tracks.length;
+    return `<div class="calrow"><button class="cal" type="button" role="radio" aria-checked="${c.id===active}" data-cal="${esc(c.id)}"><span class="radio"></span>
+      <span class="ct"><b>${esc(c.name)}</b><small>${n} round${n===1?"":"s"}${own?", your calendar":""}</small></span></button>
+      ${own?`<button class="btn ghost sm" type="button" data-editcal="${esc(c.id)}">Edit</button>`:""}</div>`;
+  }).join("")+`<button class="cal calnew" type="button" id="calNew">+ New calendar</button>`;
+  const editing=!!calDraft;
+  $("calList").hidden=editing; $("calIntro").hidden=editing; $("calEditor").hidden=!editing;
+  if(editing) renderCalEditor();
+}
+function renderCalEditor(){
+  if(document.activeElement!==$("calName")) $("calName").value=calDraft.name;
+  const order=calDraft.tracks, first=GAME_CALENDARS[0].tracks;
+  const all=[...first,...TRACKS.map(t=>t.id).filter(id=>!first.includes(id))];
+  $("calTracks").innerHTML=all.map(id=>{ const n=order.indexOf(id);
+    return `<button class="tchip" type="button" aria-pressed="${n>=0}" data-track="${id}"><span class="no">${n>=0?n+1:"+"}</span><span class="tl">${esc(TRACK[id].name)}</span></button>`; }).join("");
+  $("calCount").textContent=`${order.length} round${order.length===1?"":"s"} so far.`;
+  $("calClear").hidden=!order.length;
+  $("calDelete").hidden=!calDraft.id;
+  $("calSave").disabled=!order.length;
+}
+$("settingsBtn").addEventListener("click",()=>{ calDraft=null; renderSettings(); $("settings").showModal(); });
+$("closeSettings").addEventListener("click",()=>$("settings").close());
+$("settings").addEventListener("click",ev=>{ if(ev.target===$("settings")) $("settings").close(); });   // tap outside the sheet
+$("settings").addEventListener("close",()=>{ calDraft=null; });
+$("apprChoices").addEventListener("click",ev=>{
+  const b=ev.target.closest(".choice"); if(!b) return;
+  state.theme=b.dataset.appr==="auto"?null:b.dataset.appr; save();
+  withFade(()=>{ applyTheme(); renderSettings(); });
+});
+$("styleChoices").addEventListener("click",ev=>{
+  const b=ev.target.closest(".stylecard"); if(!b) return;
+  state.style=b.dataset.style; save();
+  withFade(()=>{ applyTheme(); renderSettings(); });
+});
+$("calList").addEventListener("click",ev=>{
+  const ed=ev.target.closest("[data-editcal]");
+  if(ed){ const c=state.calendars.find(c=>c.id===ed.dataset.editcal); calDraft={id:c.id,name:c.name,tracks:c.tracks.slice()}; renderSettings(); $("calEditor").scrollIntoView({block:"nearest"}); return; }
+  if(ev.target.closest("#calNew")){ calDraft={id:null,name:"My calendar",tracks:calendar().tracks.slice()}; renderSettings(); $("calEditor").scrollIntoView({block:"nearest"}); return; }
+  const c=ev.target.closest("[data-cal]"); if(!c) return;
+  state.calendar=c.dataset.cal; save(); renderSettings(); renderWeekend();
+  toast(`Calendar: ${calendar().name}`);
+});
+$("calName").addEventListener("input",ev=>{ calDraft.name=ev.target.value; });
+$("calTracks").addEventListener("click",ev=>{
+  const b=ev.target.closest(".tchip"); if(!b) return;
+  const id=b.dataset.track, i=calDraft.tracks.indexOf(id);
+  if(i>=0) calDraft.tracks.splice(i,1); else calDraft.tracks.push(id);
+  renderCalEditor();
+});
+$("calCancel").addEventListener("click",()=>{ calDraft=null; renderSettings(); });
+$("calClear").addEventListener("click",()=>{ calDraft.tracks=[]; renderCalEditor(); });
+$("calSave").addEventListener("click",()=>{
+  if(!calDraft.tracks.length) return;
+  const name=calDraft.name.trim()||"My calendar";
+  if(calDraft.id){ const c=state.calendars.find(c=>c.id===calDraft.id); c.name=name; c.tracks=calDraft.tracks.slice(); }
+  else { const id="c"+Date.now().toString(36); state.calendars.push({id,name,tracks:calDraft.tracks.slice()}); state.calendar=id; }
+  calDraft=null; save(); renderSettings(); renderWeekend(); toast("Calendar saved");
+});
+$("calDelete").addEventListener("click",()=>{
+  const c=state.calendars.find(c=>c.id===calDraft.id);
+  if(!c || !confirm(`Delete the calendar ${c.name}? Your runs aren't affected.`)) return;
+  state.calendars=state.calendars.filter(x=>x!==c);
+  if(state.calendar===c.id) state.calendar=GAME_CALENDARS[0].id;
+  calDraft=null; save(); renderSettings(); renderWeekend();
+});
+
+/* ---------- Copy the setup, and short messages ---------- */
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),1900);
+}
+$("copyBtn").addEventListener("click",async()=>{
+  const s=cur(), text=`${slotName(s,state.active)} at ${TRACK[s.track].place}: `+PARAMS.map((p,i)=>`${p.name} ${p.fmt(s.setup[i])}`).join(", ");
+  try{ await navigator.clipboard.writeText(text); toast("Setup copied"); }
+  catch(e){ if(navigator.share) navigator.share({text}).catch(()=>{}); else prompt("Copy this setup:",text); }
+});
 
 /* ---------- Your data: backup and restore ---------- */
 const today=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
@@ -1499,10 +1863,8 @@ $("restoreFile").addEventListener("change",async ev=>{
   const when=data.saved?new Date(data.saved).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}):"";
   const n=st.slots.length;
   if(!confirm(`Restore the backup${when?` from ${when}`:""}?\n\nIt has ${n} driver${n>1?"s":""}. Everything on this device is replaced by the backup.`)) return;
-  st.teams=Array.isArray(st.teams)?st.teams:[]; st.custom=Array.isArray(st.custom)?st.custom:[];
-  st.active=Math.min(Math.max(0,+st.active||0),st.slots.length-1);
-  state=st; builtFor=null; teamDraft=null; editing=null; fixed=null; shownCount=null;
-  save(); applyTheme();
+  state=normalize(st); builtFor=null; teamDraft=null; editing=null; fixed=null; shownCount=null;
+  save(); applyTheme(); renderSettings();
   note=`<strong>Backup restored.</strong> <span class="muted">${n} driver${n>1?"s":""} loaded.</span>`;
   renderAll(); note=null;
   scrollTo({top:0,behavior:reduced()?"auto":"smooth"});
@@ -1517,7 +1879,8 @@ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigato
 
 applyTheme();
 renderAll();
-window.F1M={PARAMS,STATS,TRACKS,effects,solve,preset,feasible,findSuspects};
+renderSettings();
+window.F1M={PARAMS,STATS,TRACKS,GAME_CALENDARS,effects,solve,smartPick,preset,feasible,findSuspects};
 </script>
 </body>
 </html>

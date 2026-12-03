@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1c2128"/>
-  <g stroke-linecap="round" stroke-width="4">
-    <path d="M14 20h36M14 32h36M14 44h36" stroke="#3a424e"/>
-    <path d="M14 20h22" stroke="#b678ff"/>
-    <path d="M14 32h12" stroke="#33d17f"/>
-    <path d="M14 44h28" stroke="#ffd23f"/>
-  </g>
-  <circle cx="36" cy="20" r="5.5" fill="#eef1f5"/>
-  <circle cx="26" cy="32" r="5.5" fill="#eef1f5"/>
-  <circle cx="42" cy="44" r="5.5" fill="#eef1f5"/>
+  <defs>
+    <linearGradient id="pw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c36"/><stop offset="1" stop-color="#0e1115"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#pw-bg)"/>
+  <!-- Pit Wall: a forward-leaning P whose bowl is a racing line, with the apex in timing purple -->
+  <path d="M21 50.5 L27 15 H38 C47 15 50.6 20.2 49.2 27.2 C47.9 33.6 42.7 37 34.7 37 H25.2" fill="none" stroke="#f2f4f7" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49" cy="26.4" r="4.8" fill="#b291ff" stroke="#14171c" stroke-width="2.2"/>
+  <path d="M8.5 50.5h7.5M10.5 44.5h4" stroke="#45c98a" stroke-width="3.4" stroke-linecap="round"/>
 </svg>
