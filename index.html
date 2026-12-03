@@ -24,7 +24,8 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
 <style>
 /* ---------- Tokens ----------
    Graphite pit-wall screen (dark) or bright garage sheet (light).
-   Feedback uses timing-screen colours; --team follows the selected driver. */
+   Feedback uses timing-screen colours. --team follows the selected driver
+   and tints every surface. */
 :root{
   --ground0:#1c2128; --sheet0:#242a33; --sheet20:#2d343e; --rule0:#3a424e;
   --ink:#eef1f5; --muted:#9aa4b2;
@@ -35,7 +36,6 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
   --ease-out:cubic-bezier(.23,1,.32,1);
   --ease-io:cubic-bezier(.77,0,.175,1);
   --font:"Archivo",system-ui,-apple-system,sans-serif;
-  --dock-shadow:0 -10px 30px rgba(0,0,0,.35);
   color-scheme:dark;
 }
 @media (prefers-color-scheme: light){
@@ -43,7 +43,7 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
     --ground0:#e9edf1; --sheet0:#ffffff; --sheet20:#f1f3f6; --rule0:#d9dee5;
     --ink:#12171d; --muted:#5b6573;
     --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
-    --band:rgba(123,53,232,.28); --dock-shadow:0 -10px 30px rgba(20,30,45,.10);
+    --band:rgba(123,53,232,.28);
     color-scheme:light;
   }
 }
@@ -51,8 +51,21 @@ try{const t=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}").theme; if
   --ground0:#e9edf1; --sheet0:#ffffff; --sheet20:#f1f3f6; --rule0:#d9dee5;
   --ink:#12171d; --muted:#5b6573;
   --purple:#7b35e8; --green:#11834a; --yellow:#9a6c00; --red:#cf2a2a; --on-timing:#fff;
-  --band:rgba(123,53,232,.28); --dock-shadow:0 -10px 30px rgba(20,30,45,.10);
+  --band:rgba(123,53,232,.28);
   color-scheme:light;
+}
+/* surfaces mix in the team colour; registering --team lets it blend between drivers */
+@property --team{syntax:"<color>";inherits:true;initial-value:#e8132b}
+@property --on-team{syntax:"<color>";inherits:true;initial-value:#ffffff}
+:root{
+  --ground:color-mix(in oklab,var(--team) 12%,var(--ground0));
+  --sheet:color-mix(in oklab,var(--team) 7%,var(--sheet0));
+  --sheet-2:color-mix(in oklab,var(--team) 12%,var(--sheet20));
+  --rule:color-mix(in oklab,var(--team) 18%,var(--rule0));
+  --glass:color-mix(in srgb,var(--on-team) 15%,transparent);
+  --glass-line:color-mix(in srgb,var(--on-team) 26%,transparent);
+  --hm:color-mix(in srgb,var(--on-team) 74%,transparent);
+  transition:--team 500ms ease,--on-team 500ms ease;
 }
 
 *{box-sizing:border-box}
@@ -61,6 +74,9 @@ html,body{margin:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{background:var(--ground);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased;
   transition:background-color 300ms ease,color 300ms ease}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(90% 45% at 85% 0%,color-mix(in srgb,var(--team) 30%,transparent),transparent 70%),
+             radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--purple) 12%,transparent),transparent 70%)}
 button,select,input{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 select,input[type=text]{font-size:16px}
@@ -94,9 +110,10 @@ svg{display:block}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent}
 .btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
-.btn.go{background:var(--team);border-color:var(--team);color:var(--on-team);font-weight:700;font-size:17px;padding:12px 22px;min-height:52px;border-radius:14px;
+.btn.go{position:relative;overflow:hidden;isolation:isolate;background:var(--team);border-color:var(--team);color:var(--on-team);
+  font-weight:700;font-size:17px;padding:12px 22px;min-height:52px;border-radius:14px;
   transition:transform 160ms var(--ease-out),background-color 300ms ease,border-color 300ms ease,color 300ms ease}
-.btn.go:hover{filter:brightness(1.07)}
+@media (hover:hover){.btn.go:hover{filter:brightness(1.07)}}
 .linkbtn{border:0;background:none;padding:0;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .linkbtn:hover{color:var(--ink)}
 
@@ -107,261 +124,89 @@ svg{display:block}
   font-weight:600;color:var(--muted);white-space:nowrap;transition:color 150ms ease,background-color 200ms ease}
 @media (hover:hover){.tab:hover{color:var(--ink)}}
 .tab i{width:4px;height:16px;border-radius:2px;flex-shrink:0}
-.tab[aria-selected="true"]{background:var(--sheet);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--team);color:var(--on-team);transition:background-color 500ms ease,color 300ms ease}
+.tab[aria-selected="true"] i{background:var(--on-team)!important;opacity:.85}
 .tab.add{font-weight:500}
 
-/* ---------- Weekend header (the hero) ---------- */
-.weekend{position:relative;background:var(--sheet);border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);padding:18px 20px 20px;
-  transition:background-color 300ms ease}
-.weekend::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--team);border-radius:0 var(--r-lg) 0 0;transition:background-color 300ms ease}
+/* ---------- Weekend card (the hero), painted in the team livery ---------- */
+.weekend{position:relative;overflow:hidden;padding:18px 20px 20px;border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);color:var(--on-team);
+  background:linear-gradient(140deg,var(--team) 0%,color-mix(in oklab,var(--team) 72%,#05070a) 100%);
+  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--team) 70%,transparent)}
+/* livery stripes, fading in from the right */
+.weekend::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(118deg,transparent 0 26px,color-mix(in srgb,var(--on-team) 9%,transparent) 26px 34px);
+  -webkit-mask-image:linear-gradient(to left,#000 0%,transparent 65%);mask-image:linear-gradient(to left,#000 0%,transparent 65%)}
+.weekend > *{position:relative;z-index:1}
+.weekend :focus-visible{outline-color:var(--on-team)}
 .headrow{display:flex;align-items:flex-start;gap:12px}
 .where{flex:1;min-width:0}
-.round{font-weight:600;color:var(--muted);font-size:14px}
+.round{font-weight:600;color:var(--hm);font-size:14px}
 /* the big track name is the track picker: a transparent select sits on top */
 .trackpick{position:relative;display:inline-flex;align-items:flex-end;gap:8px;max-width:100%;border-radius:8px}
-.trackpick:focus-within{outline:2px solid var(--team);outline-offset:4px}
+.trackpick:focus-within{outline:2px solid var(--on-team);outline-offset:4px}
 .trackpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .trackname{margin:0;font-size:clamp(44px,9vw,80px);line-height:.9;font-weight:800;letter-spacing:-.015em;
   font-variation-settings:"wdth" 62;text-transform:uppercase;overflow-wrap:anywhere}
-.trackpick .chev{width:22px;height:22px;flex-shrink:0;margin-bottom:6px;color:var(--muted)}
+.trackpick .chev{width:22px;height:22px;flex-shrink:0;margin-bottom:6px;color:var(--hm)}
 .country{font-size:17px;font-weight:600;margin-top:6px}
 .swap{animation:swap 420ms var(--ease-out)}
 @keyframes swap{from{opacity:0;transform:translateX(18px);filter:blur(3px)}}
-.next{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--muted)}
-.next span.circle{width:48px;height:48px;border-radius:50%;background:var(--sheet-2);border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink);
+.next{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--hm)}
+.next span.circle{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-line);display:grid;place-items:center;color:var(--on-team);
   transition:transform 160ms var(--ease-out),border-color 150ms ease}
-.next:hover span.circle{border-color:var(--muted)}
+@media (hover:hover){.next:hover span.circle{border-color:var(--hm)}}
 .next:active span.circle{transform:scale(.92)}
 .next svg{width:22px;height:22px}
 
+/* driver and team pickers: the visible pill, with a transparent select on top */
 .driverrow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-.driverpick{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 12px;border-radius:12px;background:var(--sheet-2);
-  border:1px solid var(--rule);font-weight:650;min-width:0;max-width:100%;transition:border-color 150ms ease}
-.driverpick:hover,.driverpick:focus-within{border-color:var(--muted)}
-.driverpick i{width:4px;height:20px;border-radius:2px;flex-shrink:0;transition:background-color 300ms ease}
-.driverpick .team{color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.driverpick .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.driverpick svg{width:16px;height:16px;color:var(--muted);flex-shrink:0}
-.driverpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.namefield{flex:1 1 180px;min-width:0}
-.namefield input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet-2);padding:0 12px;font-weight:600}
 .driverrow .sp{flex:1}
+.driverpick{position:relative;flex:0 1 auto;display:flex;align-items:center;gap:10px;min-height:46px;min-width:0;max-width:100%;padding:0 14px 0 12px;
+  border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);color:var(--on-team);font-weight:650;transition:border-color 150ms ease}
+.driverpick:focus-within{border-color:var(--hm)}
+@media (hover:hover){.driverpick:hover{border-color:var(--hm)}}
+.driverpick .lab{font-size:12px;font-weight:600;color:var(--hm);margin-right:-2px}
+.driverpick .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.driverpick svg{width:16px;height:16px;color:var(--hm);flex-shrink:0}
+.driverpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#teamPick i{width:14px;height:14px;flex-shrink:0;border-radius:50%;background:var(--team);box-shadow:0 0 0 2px var(--on-team)}
+.weekend .editbtn{min-height:46px;border-radius:12px;background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
+.weekend .linkbtn{color:var(--hm)}
+/* custom driver and team editors */
+.namefield{flex:1 1 100%;min-width:0;display:grid;gap:6px}
+.namefield:not([hidden]){animation:rise 320ms var(--ease-out)}
+.namefield input{width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass);color:var(--on-team);font-weight:600}
+.namefield input::placeholder{color:var(--hm)}
+.flabel{font-size:13px;font-weight:600;color:var(--hm)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:32px;height:32px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 1px var(--glass-line),inset 0 0 0 1px rgba(0,0,0,.12);
+  transition:transform 200ms var(--ease-out),box-shadow 200ms ease}
+.sw:active{transform:scale(.9)}
+.sw.picker{position:relative;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
+.sw.picker input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;border:0;padding:0}
+.sw[aria-checked="true"],.sw.picker.on{transform:scale(1.1);box-shadow:0 0 0 2px var(--team),0 0 0 4px var(--on-team)}
+.teamactions{display:flex;align-items:center;gap:8px;margin-top:4px}
+.teamactions .sp{flex:1}
+.weekend .savebtn{min-height:42px;background:var(--on-team);color:var(--team);border-color:var(--on-team);font-weight:700}
 
 /* sector strip: last run's feedback, read like mini-sectors on a timing screen */
 .sectors{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:18px}
-.sector{position:relative;overflow:hidden;background:var(--sheet-2);border-radius:6px;padding:8px 10px 9px;min-width:0;transition:background-color 300ms ease}
+.sector{position:relative;overflow:hidden;background:var(--glass);border-radius:6px;padding:8px 10px 9px;min-width:0;transition:background-color 300ms ease}
 .sector .fill{position:absolute;inset:0;background:var(--c,transparent)}
 .sector b,.sector span{position:relative}
 .sector b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sector span{display:block;font-size:20px;font-weight:750;line-height:1.1;font-variation-settings:"wdth" 75}
-.sector[data-f]{color:var(--on-timing)}
+.sector:not([data-f]) span{color:var(--hm)}
+.sector[data-f]{color:var(--on-timing);box-shadow:0 0 0 1px color-mix(in srgb,#000 12%,transparent)}
 .sector[data-f="o"]{--c:var(--purple)} .sector[data-f="g"]{--c:var(--green)}
 .sector[data-f="d"]{--c:var(--yellow)} .sector[data-f="b"]{--c:var(--red)}
-.sector:not([data-f]) span{color:var(--muted)}
 .sectors.fresh .fill{animation:sweep 520ms var(--ease-out) both;animation-delay:calc(var(--k) * 60ms)}
 .sectors.fresh .sector[data-f] b,.sectors.fresh .sector[data-f] span{animation:rise 420ms var(--ease-out) both;animation-delay:calc(var(--k) * 60ms + 120ms)}
 @keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .verdict{margin:12px 0 0;font-size:15px;max-width:65ch}
 .verdict strong{font-weight:700}
-.verdict.done strong{color:var(--purple)}
-
-/* ---------- Work area ---------- */
-.grid{display:grid;gap:16px;grid-template-columns:1fr;margin-top:16px}
-@media (min-width:900px){.grid{grid-template-columns:1fr 1fr}}
-.panel{background:var(--sheet);border-radius:var(--r-lg);min-width:0;transition:background-color 300ms ease}
-.phead{display:flex;align-items:baseline;gap:10px;padding:16px 18px 4px}
-.phead h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.phead .sp{flex:1}
-.phead p{margin:0;font-size:14px;color:var(--muted)}
-.row{padding:12px 18px;border-top:1px solid var(--rule)}
-.phead + div > .row:first-child{border-top:0}
-.rowhead{display:flex;align-items:baseline;gap:8px}
-.rowhead .name{font-weight:600}
-.rowhead .sp{flex:1}
-.value{display:inline-block;font-size:28px;font-weight:700;line-height:1;font-variation-settings:"wdth" 75}
-.value.bump{animation:bump 520ms var(--ease-out)}
-@keyframes bump{from{color:var(--team);transform:translateY(8px);opacity:.2}}
-.meta{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:2px}
-.meta .off{color:var(--ink);font-weight:600}
-
-/* custom range so the base-setup notch lines up exactly with the thumb */
-.slide{display:flex;align-items:center;gap:10px;margin-top:8px}
-.track{position:relative;flex:1;min-width:0;height:40px;--thumb:26px}
-.track input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer}
-.track input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
-.track input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
-.track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-10px;border-radius:50%;background:var(--ink);border:5px solid var(--sheet);
-  box-shadow:0 0 0 1px var(--rule),0 2px 6px rgba(0,0,0,.25);transition:transform 160ms var(--ease-out)}
-.track input:active::-webkit-slider-thumb{transform:scale(1.12)}
-.track input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:5px solid var(--sheet);box-shadow:0 0 0 1px var(--rule)}
-.notch{position:absolute;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:var(--muted);border-radius:1px;pointer-events:none;
-  left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
-.step{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet-2);display:grid;place-items:center;
-  transition:transform 160ms var(--ease-out),border-color 150ms ease,opacity 150ms ease}
-.step svg{width:16px;height:16px}
-@media (hover:hover){.step:hover{border-color:var(--muted)}}
-.step:active{transform:scale(.9)}
-.step:disabled{opacity:.3;cursor:default;transform:none}
-.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--rule)}
-.foot .sp{flex:1}
-
-/* feedback: segmented control with a sliding pill */
-.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--sheet-2);padding:4px;border-radius:12px;transition:background-color 300ms ease}
-.seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:9px;background:var(--c,transparent);
-  opacity:0;transform:translateX(calc(var(--i,0) * (100% + 4px))) scale(.9);
-  transition:transform 380ms var(--ease-out),background-color 250ms ease,opacity 200ms ease;pointer-events:none}
-.seg[data-f] .pill{opacity:1;transform:translateX(calc(var(--i,0) * (100% + 4px)))}
-.seg[data-f="o"]{--c:var(--purple);--i:0} .seg[data-f="g"]{--c:var(--green);--i:1}
-.seg[data-f="d"]{--c:var(--yellow);--i:2} .seg[data-f="b"]{--c:var(--red);--i:3}
-.chip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;min-height:40px;padding:4px 2px;
-  font-weight:600;font-size:14px;color:var(--muted);transition:color 200ms ease,transform 160ms var(--ease-out)}
-
-.chip:active{transform:scale(.95)}
-.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc);flex-shrink:0;transition:opacity 200ms ease}
-.chip[data-f="o"]{--cc:var(--purple)} .chip[data-f="g"]{--cc:var(--green)} .chip[data-f="d"]{--cc:var(--yellow)} .chip[data-f="b"]{--cc:var(--red)}
-.chip[aria-pressed="true"]{color:var(--on-timing)}
-.chip[aria-pressed="true"]::before{opacity:0}
-.bar{position:relative;height:6px;border-radius:3px;background:var(--rule);margin-top:14px;overflow:visible}
-.bar .win{position:absolute;top:0;bottom:0;left:0;width:100%;background:var(--band);border-radius:3px;
-  transition:left 600ms var(--ease-io),width 600ms var(--ease-io),opacity 300ms ease}
-.bar .pin{position:absolute;top:-5px;left:0;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink);transition:left 200ms var(--ease-out)}
-.bar.open .win{opacity:0}
-.warn{display:block;color:var(--red);font-weight:600;font-size:13px;margin-top:6px}
-
-/* ---------- Tables ---------- */
-.stack{display:grid;gap:16px;margin-top:16px}
-.tablewrap{overflow-x:auto;padding:0 6px 8px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:10px 12px;text-align:right;white-space:nowrap}
-th{font-size:13px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--rule)}
-td{border-bottom:1px solid var(--rule)}
-tbody tr:last-child td{border-bottom:0}
-th:first-child,td:first-child{text-align:left}
-td.v{font-weight:650;font-variation-settings:"wdth" 80;font-size:16px}
-td.diff{color:var(--team)}
-:root:not(.theme-dark) td.diff{filter:brightness(.8)}
-td.split,th.split{border-left:1px solid var(--rule)}
-.tag{display:inline-block;min-width:64px;text-align:center;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:700;color:var(--on-timing)}
-.tag.o{background:var(--purple)} .tag.g{background:var(--green)} .tag.d{background:var(--yellow)} .tag.b{background:var(--red)}
-.tag.n{background:transparent;color:var(--muted);font-weight:400}
-.oncar{color:var(--muted);font-size:14px}
-.empty{padding:4px 18px 18px;margin:0;color:var(--muted)}
-.only-sm{display:none}
-.runcard{padding:12px 14px;border-top:1px solid var(--rule)}
-.runcard:first-child{border-top:0}
-.runcard .rt{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.runcard .rt strong{flex:1}
-.runcard .vals,.runcard .fbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.runcard .vals{font-weight:700;font-size:18px;font-variation-settings:"wdth" 75;margin-bottom:8px}
-.runcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
-.runcard .tag{display:block;min-width:0;padding:3px 0;font-size:12px}
-.candcard{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--rule)}
-.candcard:first-child{border-top:0}
-.candcard .vals{align-self:end;flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-weight:700;font-size:18px;font-variation-settings:"wdth" 75}
-.candcard .diff{color:var(--team)}
-.candcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
-
-/* ---------- Help / footer ---------- */
-details.help{margin-top:20px;max-width:65ch}
-details.help summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
-details.help ol{padding-left:20px;margin:8px 0}
-details.help li{margin:6px 0}
-details.help p{color:var(--muted)}
-footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
-footer a{color:inherit}
-
-
-/* ---------- Livery: the selected car's team colour runs through the page ---------- */
-:root{
-  --ground:color-mix(in oklab,var(--team) 12%,var(--ground0));
-  --sheet:color-mix(in oklab,var(--team) 7%,var(--sheet0));
-  --sheet-2:color-mix(in oklab,var(--team) 12%,var(--sheet20));
-  --rule:color-mix(in oklab,var(--team) 18%,var(--rule0));
-  --glass:color-mix(in srgb,var(--on-team) 15%,transparent);
-  --glass-line:color-mix(in srgb,var(--on-team) 26%,transparent);
-  --hm:color-mix(in srgb,var(--on-team) 74%,transparent);
-}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(90% 45% at 85% 0%,color-mix(in srgb,var(--team) 30%,transparent),transparent 70%),
-             radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--purple) 12%,transparent),transparent 70%)}
-.tab[aria-selected="true"]{background:var(--team);color:var(--on-team)}
-.tab[aria-selected="true"] i{background:var(--on-team)!important;opacity:.85}
-.weekend{background:linear-gradient(140deg,var(--team) 0%,color-mix(in oklab,var(--team) 72%,#05070a) 100%);color:var(--on-team);overflow:hidden;
-  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--team) 70%,transparent)}
-.weekend::before{display:none}
-/* livery stripes, fading in from the right */
-.weekend::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(118deg,transparent 0 26px,color-mix(in srgb,var(--on-team) 9%,transparent) 26px 34px);
-  -webkit-mask-image:linear-gradient(to left,#000 0%,transparent 65%);mask-image:linear-gradient(to left,#000 0%,transparent 65%)}
-.weekend > *{position:relative;z-index:1}
-.weekend :focus-visible,.weekend .trackpick:focus-within{outline-color:var(--on-team)}
-.weekend .round,.weekend .trackpick .chev,.weekend .next,.weekend .driverpick .team,.weekend .driverpick svg,.weekend .verdict .muted,.weekend .linkbtn{color:var(--hm)}
-.weekend .next span.circle,.weekend .driverpick,.weekend .namefield input{background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
-.weekend .namefield input::placeholder{color:var(--hm)}
-.weekend .driverpick i{background:var(--on-team)!important}
-.weekend .sector{background:var(--glass)}
-.weekend .sector:not([data-f]){color:var(--on-team)}
-.weekend .sector:not([data-f]) span{color:var(--hm)}
-.weekend .sector[data-f]{box-shadow:0 0 0 1px color-mix(in srgb,#000 12%,transparent)}
-.weekend .verdict.done strong{color:inherit}
-.phead h2{display:flex;align-items:center;gap:10px}
-.phead h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--team)}
-.chip{color:var(--cc)}
-@media (hover:hover){ .chip:not([aria-pressed="true"]):hover{filter:brightness(1.2)} }
-/* a picked option always reads dark-on-colour, even while iOS keeps it "hovered" */
-.seg .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]:hover{color:var(--on-timing);filter:none}
-.value{color:var(--ink)}
-.track input::-webkit-slider-thumb{background:var(--team);border-color:var(--sheet0)}
-.track input::-moz-range-thumb{background:var(--team);border-color:var(--sheet0)}
-.track input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
-
-/* ---------- Custom driver ---------- */
-.namefield{flex:1 1 100%;display:grid;gap:10px}
-.swatches{display:flex;flex-wrap:wrap;gap:8px}
-.sw{width:32px;height:32px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 1px var(--glass-line),inset 0 0 0 1px rgba(0,0,0,.12);
-  transition:transform 200ms var(--ease-out),box-shadow 200ms ease}
-.sw:active{transform:scale(.9)}
-.sw[aria-checked="true"]{transform:scale(1.1);box-shadow:0 0 0 2px var(--team),0 0 0 4px var(--on-team)}
-
-.weekend .editbtn{min-height:46px;border-radius:12px;background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
-.namefield:not([hidden]){animation:rise 320ms var(--ease-out)}
-
-/* ---------- Driver and team pickers ---------- */
-.driverpick .lab{font-size:12px;font-weight:600;color:var(--hm);margin-right:-2px}
-.driverpick{flex:0 1 auto}
-.weekend #teamPick i{width:14px;height:14px;border-radius:50%;background:var(--team)!important;box-shadow:0 0 0 2px var(--on-team)}
-.flabel{font-size:13px;font-weight:600;color:var(--hm)}
-.namefield{gap:6px}
-.namefield input{background:var(--glass);border-color:var(--glass-line);color:var(--on-team)}
-.teamactions{display:flex;align-items:center;gap:8px;margin-top:4px}
-.teamactions .sp{flex:1}
-.weekend .savebtn{min-height:42px;background:var(--on-team);color:var(--team);border-color:var(--on-team);font-weight:700}
-.sw.picker{position:relative;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
-.sw.picker input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;border:0;padding:0}
-@media (max-width:640px){
-  .driverpick{flex:1 1 100%}
-  .driverrow .editbtn{flex:0 0 auto}
-}
-/* ---------- Find next setup sequence ---------- */
-.btn.go{position:relative;overflow:hidden;isolation:isolate}
-.btn.go .lbl{display:inline-flex;align-items:center;gap:8px}
-.btn.go .lbl.in{animation:lblin 340ms var(--ease-out)}
-@keyframes lblin{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
-.btn.go.busy{transform:scale(.98);cursor:progress}
-.btn.go.busy::after{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--on-team) 32%,transparent) 50%,transparent 75%);
-  animation:shimmer 650ms var(--ease-io) infinite}
-@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.btn.go .dots{display:inline-flex;gap:4px}
-.btn.go .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dot 900ms ease-in-out infinite}
-.btn.go .dots i:nth-child(2){animation-delay:120ms}.btn.go .dots i:nth-child(3){animation-delay:240ms}
-@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.btn.go .tick{width:20px;height:20px}
-.btn.go .tick path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 420ms 80ms var(--ease-out) forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.btn.go.shake,input.shake{animation:shake 380ms var(--ease-out)}
-@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.verdict .muted{color:var(--hm)}
 /* chequered flag across the track card when every area is Optimal */
 .weekend > .flagwipe{position:absolute;top:-20%;bottom:-20%;left:0;width:60%;z-index:3;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(#fff 0 25%,#12161b 0 50%) 0 0/26px 26px;
@@ -371,27 +216,56 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .weekend.won .trackname{animation:won 700ms 500ms var(--ease-out) both}
 @keyframes won{40%{transform:scale(1.04)}}
 
-/* ---------- Setups left (bottom bar) ---------- */
-.left{display:grid;gap:6px;min-width:0;flex:1 1 220px}
-.lefttext{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lefttext b{color:var(--ink);font-weight:700;font-size:16px}
-.meter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
-.meter i{display:block;height:100%;width:100%;border-radius:3px;transform-origin:left;transform:scaleX(var(--p,0));
-  background:linear-gradient(90deg,var(--team),var(--purple));transition:transform 900ms var(--ease-out)}
-.left.found .meter i{background:var(--purple)}
-@media (max-width:640px){
-  .dock{flex-wrap:wrap;row-gap:10px}
-  .dock .left{flex:1 1 100%}
-  .lefttext{display:flex;justify-content:space-between;gap:8px}
-}
+/* ---------- Panels ---------- */
+.grid{display:grid;gap:16px;grid-template-columns:1fr;margin-top:16px}
+@media (min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.stack{display:grid;gap:16px;margin-top:16px}
+.panel{background:var(--sheet);border-radius:var(--r-lg);min-width:0;transition:background-color 300ms ease}
+.phead{display:flex;align-items:baseline;gap:10px;padding:16px 18px 4px}
+.phead h2{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.phead h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--team)}
+.phead .sp{flex:1}
+.phead p{margin:0;font-size:14px;color:var(--muted)}
+.row{padding:12px 18px;border-top:1px solid var(--rule);transition:box-shadow 300ms ease,background-color 300ms ease}
+.phead + div > .row:first-child{border-top:0}
+.rowhead{display:flex;align-items:baseline;gap:8px}
+.rowhead .name{font-weight:600}
+.rowhead .sp{flex:1}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--rule)}
+.foot .sp{flex:1}
 
-/* ---------- Switching drivers ---------- */
-@property --team{syntax:"<color>";inherits:true;initial-value:#e8132b}
-@property --on-team{syntax:"<color>";inherits:true;initial-value:#ffffff}
-:root{transition:--team 500ms ease,--on-team 500ms ease}
-.slidein{animation:slidein 460ms var(--ease-out) backwards;animation-delay:calc(var(--n,0) * 45ms)}
-@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 32px));filter:blur(3px)}}
-.tab[aria-selected="true"]{transition:background-color 500ms ease,color 300ms ease}
+/* ---------- Setup rows ---------- */
+.value{display:inline-block;font-size:28px;font-weight:700;line-height:1;font-variation-settings:"wdth" 75}
+.value.bump{animation:bump 520ms var(--ease-out)}
+@keyframes bump{from{color:var(--team);transform:translateY(8px);opacity:.2}}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px;font-size:13px;color:var(--muted)}
+/* what changed since the last run */
+.row.moved{box-shadow:inset 4px 0 0 var(--team);background:color-mix(in srgb,var(--team) 6%,transparent)}
+.delta{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);
+  background:color-mix(in srgb,var(--team) 24%,transparent);border:1px solid color-mix(in srgb,var(--team) 45%,transparent)}
+.delta b{font-weight:750}
+.same{font-size:13px;color:var(--muted)}
+.basev{font-size:13px;color:var(--muted);margin-left:auto}
+/* custom range, so the base-setup notch and last-run ring line up exactly with the thumb */
+.slide{display:flex;align-items:center;gap:10px;margin-top:8px}
+.track{position:relative;flex:1;min-width:0;height:40px;--thumb:26px}
+.track input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer}
+.track input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
+.track input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--team) var(--fill),var(--rule) var(--fill))}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-10px;border-radius:50%;background:var(--team);border:5px solid var(--sheet0);
+  box-shadow:0 0 0 1px var(--rule),0 2px 6px rgba(0,0,0,.25);transition:transform 160ms var(--ease-out)}
+.track input:active::-webkit-slider-thumb{transform:scale(1.12)}
+.track input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--team);border:5px solid var(--sheet0);box-shadow:0 0 0 1px var(--rule)}
+.notch{position:absolute;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:var(--muted);border-radius:1px;pointer-events:none;
+  left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
+.lastmark{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 55%,transparent);
+  pointer-events:none;left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
+.step{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet-2);display:grid;place-items:center;
+  transition:transform 160ms var(--ease-out),border-color 150ms ease,opacity 150ms ease}
+.step svg{width:16px;height:16px}
+@media (hover:hover){.step:hover{border-color:var(--muted)}}
+.step:active{transform:scale(.9)}
+.step:disabled{opacity:.3;cursor:default;transform:none}
 
 /* ---------- Changes to make (checklist after each run) ---------- */
 .changes{margin:6px 18px 12px;border-radius:14px;background:color-mix(in srgb,var(--team) 14%,var(--sheet-2));border:1px solid color-mix(in srgb,var(--team) 35%,transparent);overflow:hidden}
@@ -409,26 +283,107 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .change .what span{font-size:14px;color:var(--muted)}
 .change .what span em{font-style:normal;color:var(--ink);font-weight:700}
 .change .clicks{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:14px;white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--team);color:var(--on-team)}
-.change .clicks svg{width:14px;height:14px}
-.change .clicks.down svg{transform:rotate(180deg)}
 .change[aria-checked="true"]{opacity:.55}
 .change[aria-checked="true"] .box{background:var(--green);border-color:var(--green);transform:scale(1.05)}
 .change[aria-checked="true"] .box svg{opacity:1;transform:none;color:var(--on-timing)}
 .change[aria-checked="true"] .what b{text-decoration:line-through;text-decoration-thickness:2px}
 .changes .ch-done{padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--green);border-top:1px solid color-mix(in srgb,var(--team) 20%,transparent)}
-@media (max-width:640px){ .changes{margin:4px 14px 12px} }
 
-/* ---------- What changed since the last run ---------- */
-.row{transition:box-shadow 300ms ease,background-color 300ms ease}
-.row.moved{box-shadow:inset 4px 0 0 var(--team);background:color-mix(in srgb,var(--team) 6%,transparent)}
-.meta{flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
-.delta{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);
-  background:color-mix(in srgb,var(--team) 24%,transparent);border:1px solid color-mix(in srgb,var(--team) 45%,transparent)}
-.delta b{font-weight:750}
-.same{font-size:13px;color:var(--muted)}
-.basev{font-size:13px;color:var(--muted);margin-left:auto}
-.lastmark{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 55%,transparent);
-  pointer-events:none;left:calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)))}
+/* ---------- Feedback: segmented control with a sliding pill ---------- */
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--sheet-2);padding:4px;border-radius:12px;transition:background-color 300ms ease}
+.seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:9px;background:var(--c,transparent);
+  opacity:0;transform:translateX(calc(var(--i,0) * (100% + 4px))) scale(.9);
+  transition:transform 380ms var(--ease-out),background-color 250ms ease,opacity 200ms ease;pointer-events:none}
+.seg[data-f] .pill{opacity:1;transform:translateX(calc(var(--i,0) * (100% + 4px)))}
+.seg[data-f="o"]{--c:var(--purple);--i:0} .seg[data-f="g"]{--c:var(--green);--i:1}
+.seg[data-f="d"]{--c:var(--yellow);--i:2} .seg[data-f="b"]{--c:var(--red);--i:3}
+.chip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;min-height:40px;padding:4px 2px;
+  font-weight:600;font-size:14px;color:var(--cc);transition:color 200ms ease,transform 160ms var(--ease-out)}
+@media (hover:hover){.chip:not([aria-pressed="true"]):hover{filter:brightness(1.2)}}
+.chip:active{transform:scale(.95)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc);flex-shrink:0;transition:opacity 200ms ease}
+.chip[data-f="o"]{--cc:var(--purple)} .chip[data-f="g"]{--cc:var(--green)} .chip[data-f="d"]{--cc:var(--yellow)} .chip[data-f="b"]{--cc:var(--red)}
+/* a picked option always reads dark-on-colour, even while iOS keeps it "hovered" */
+.seg .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]:hover{color:var(--on-timing);filter:none}
+.chip[aria-pressed="true"]::before{opacity:0}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--rule);margin-top:14px;overflow:visible}
+.bar .win{position:absolute;top:0;bottom:0;left:0;width:100%;background:var(--band);border-radius:3px;
+  transition:left 600ms var(--ease-io),width 600ms var(--ease-io),opacity 300ms ease}
+.bar .pin{position:absolute;top:-5px;left:0;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink);transition:left 200ms var(--ease-out)}
+.bar.open .win{opacity:0}
+.warn{display:block;color:var(--red);font-weight:600;font-size:13px;margin-top:6px}
+
+/* ---------- Setups left, and the Find next setup button ---------- */
+.left{display:grid;gap:6px;min-width:0;flex:1 1 220px}
+.lefttext{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lefttext b{color:var(--ink);font-weight:700;font-size:16px}
+.meter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;width:100%;border-radius:3px;transform-origin:left;transform:scaleX(var(--p,0));
+  background:linear-gradient(90deg,var(--team),var(--purple));transition:transform 900ms var(--ease-out)}
+.left.found .meter i{background:var(--purple)}
+.btn.go .lbl{display:inline-flex;align-items:center;gap:8px}
+.btn.go .lbl.in{animation:lblin 340ms var(--ease-out)}
+@keyframes lblin{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
+.btn.go.busy{transform:scale(.98);cursor:progress}
+.btn.go.busy::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--on-team) 32%,transparent) 50%,transparent 75%);
+  animation:shimmer 650ms var(--ease-io) infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.btn.go .dots{display:inline-flex;gap:4px}
+.btn.go .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dot 900ms ease-in-out infinite}
+.btn.go .dots i:nth-child(2){animation-delay:120ms}.btn.go .dots i:nth-child(3){animation-delay:240ms}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.btn.go .tick{width:20px;height:20px}
+.btn.go .tick path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 420ms 80ms var(--ease-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.btn.go.shake,input.shake{animation:shake 380ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+
+/* ---------- Suggestions and practice runs ---------- */
+.tablewrap{overflow-x:auto;padding:0 6px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--rule)}
+tbody tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+td.v{font-weight:650;font-variation-settings:"wdth" 80;font-size:16px}
+td.diff{color:var(--team)}
+:root:not(.theme-dark) td.diff{filter:brightness(.8)}
+td.split,th.split{border-left:1px solid var(--rule)}
+.tag{display:inline-block;min-width:64px;text-align:center;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:700;color:var(--on-timing)}
+.tag.o{background:var(--purple)} .tag.g{background:var(--green)} .tag.d{background:var(--yellow)} .tag.b{background:var(--red)}
+.tag.n{background:transparent;color:var(--muted);font-weight:400}
+.empty{padding:4px 18px 18px;margin:0;color:var(--muted)}
+.only-sm{display:none}
+.runcard{padding:12px 14px;border-top:1px solid var(--rule)}
+.runcard:first-child{border-top:0}
+.runcard .rt{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.runcard .rt strong{flex:1}
+.runcard .vals,.runcard .fbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.runcard .vals{font-weight:700;font-size:18px;font-variation-settings:"wdth" 75;margin-bottom:8px}
+.runcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
+.runcard .tag{display:block;min-width:0;padding:3px 0;font-size:12px}
+.candcard{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--rule)}
+.candcard:first-child{border-top:0}
+.candcard .vals{align-self:end;flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-weight:700;font-size:18px;font-variation-settings:"wdth" 75}
+.candcard .diff{color:var(--team)}
+.candcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
+
+/* ---------- Help / footer ---------- */
+.removeslot{display:none;justify-content:center;margin-top:14px}
+details.help{margin-top:20px;max-width:65ch}
+details.help summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
+details.help ol{padding-left:20px;margin:8px 0}
+details.help li{margin:6px 0}
+details.help p{color:var(--muted)}
+footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
+footer a{color:inherit}
+
+/* ---------- Motion ---------- */
+/* switching drivers: the new driver's page slides in */
+.slidein{animation:slidein 460ms var(--ease-out) backwards;animation-delay:calc(var(--n,0) * 45ms)}
+@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 32px));filter:blur(3px)}}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
 
@@ -440,13 +395,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   .mark span{font-size:13px;margin-top:-2px}
   .phead p{display:none}
   .weekend{padding:16px 16px 18px}
-  .row,.phead,.foot{padding-left:16px;padding-right:16px}
-  .row{padding-top:14px;padding-bottom:14px}
+  .driverpick{flex:1 1 100%}
+  .driverrow .editbtn{flex:0 0 auto}
   #removeCar{display:none}
+  .removeslot{display:flex}
   .sectors{margin-top:16px;gap:3px}
   .sector{padding:7px 6px 8px;border-radius:5px}
   .sector b{font-size:11px}
   .sector span{font-size:16px}
+  .row,.phead,.foot{padding-left:16px;padding-right:16px}
+  .row{padding-top:14px;padding-bottom:14px}
+  .changes{margin:4px 14px 12px}
   .chip{min-height:46px;font-size:15px}
   .chip::before{display:none}
   .step{width:46px;height:46px}
@@ -455,12 +414,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   .only-sm{display:block}
   .tablewrap{padding:0}
   #presetBtn,#lastBtn{flex:1}
-  .dock{padding-bottom:18px}
+  .dock{flex-wrap:wrap;row-gap:10px;padding-bottom:18px}
+  .dock .left{flex:1 1 100%}
   .dock .btn.go{flex:1}
   .dock .sp{display:none}
-  .removeslot{display:flex!important}
+  .lefttext{display:flex;justify-content:space-between;gap:8px}
 }
-.removeslot{display:none;justify-content:center;margin-top:14px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
@@ -469,7 +428,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -763,7 +721,6 @@ const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e)
 const cur=()=>state.slots[Math.min(state.active,state.slots.length-1)];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const f3=v=>Math.max(0,v).toFixed(3).replace(/^0\./,".");
 const slotName=(s,i)=>s.driver && DRIVER_TEAM[s.driver] ? s.driver : (s.name||"Driver "+(i+1));
 /* grid drivers use their team; custom drivers use the team colour picked for them */
 const TEAM_BY_NAME=Object.fromEntries(TEAMS.map(([team,color])=>[team,{team,color}]));
@@ -785,7 +742,6 @@ const lastRun=()=>{const r=cur().runs;return r.length?r[r.length-1]:null;};
 /* ============ Rendering ============ */
 const SHORT = ["Oversteer","Braking","Cornering","Traction","Straights"];
 const TINY = ["Over","Brake","Corner","Tract","Straight"];
-const FBI = {o:0,g:1,d:2,b:3};
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let bump=null;          // setup indices to animate after their value changes
 let freshSectors=false; // sweep the sector strip after a new run
@@ -835,7 +791,6 @@ function renderWeekend(){
     +`<option value="new">New team…</option>`;
   $("teamSel").value=!tm?"":TEAM_BY_NAME[tm.team]?tm.team:"u:"+tm.team;
   $("teamLabel").textContent=tm?tm.team:"No team";
-  $("teamStripe").style.background=slotColor(s);
   /* editors fold away once saved; Edit brings them back */
   const ownTeam=!!(s.team && userTeam(s.team));
   $("nameWrap").hidden=!!d || (saved && editing!==s);
@@ -1286,7 +1241,6 @@ $("driverSel").addEventListener("change",ev=>{
 });
 /* each driver has their own track */
 $("trackSel").addEventListener("change",ev=>moveTo([cur()],ev.target.value));
-/* next race weekend: every driver on this track moves on together */
 /* next race weekend: drivers who were at this track move on together */
 $("nextTrack").addEventListener("click",()=>{
   const from=cur().track, i=TRACKS.findIndex(t=>t.id===from), group=state.slots.filter(x=>x.track===from);
