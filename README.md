@@ -2,7 +2,7 @@
 
 A car setup calculator for **F1 Manager 2024**, which also works with 2023 and 2022. Enter the setup you ran and what the driver said about it, and it works out the next setup to try.
 
-It is one static page (`index.html`). There is no server, no account, no ads and no tracking. Once it has been opened, it works without signal, and when you are online it always loads the newest version.
+It is one static page (`index.html`). There is no server, no account, no ads and no tracking, and it loads nothing from other websites. Once it has been opened, it works with no signal, and when you are online it always loads the newest version.
 
 ## How to use it
 
@@ -29,6 +29,10 @@ The settings button (three sliders, top right) has:
 Team colours are never painted raw across big areas. The page keeps the team's hue but sets a comfortable brightness and caps how vivid it gets, so even neon colours stay easy on the eyes and text stays readable.
 
 **Your data** at the bottom of the page saves a backup file and restores it. On iPhone, add the page to your Home Screen so Safari never clears its data.
+
+### Offline
+
+After the first visit, the whole app (page, icons and font) is saved on the device. **Your data** shows "Ready to use offline on this device" once that copy is complete. With no signal the app opens and works as normal, and everything you enter is saved on the device as always. When you're back online, the next load picks up any new version.
 
 ## How it works
 
@@ -81,6 +85,8 @@ The setup rules above (weights, ranges and feedback thresholds) are the game's o
 
 ## Hosting
 
-`.github/workflows/pages.yml` publishes the page to GitHub Pages on every push to `main`, retrying if GitHub can't see the upload yet. `sw.js` is the service worker that keeps a copy for offline use: pages are always checked with the server first, so a new version shows up on the next load.
+`.github/workflows/pages.yml` publishes the page to GitHub Pages on every push to `main`, retrying if GitHub can't see the upload yet. `sw.js` is the service worker that keeps a copy for offline use: pages are always checked with the server first, so a new version shows up on the next load, and the font files are served from the saved copy.
+
+The font is [Archivo](https://github.com/Omnibus-Type/Archivo) by the Archivo Project Authors, used under the SIL Open Font License 1.1 (`fonts/OFL.txt`). The two files in `fonts/` are the Latin and Latin Extended parts of the variable font; the second one only downloads when a name needs it.
 
 Pit Wall is an unofficial fan tool. It isn't associated with Formula 1, F1 Manager or Frontier Developments.

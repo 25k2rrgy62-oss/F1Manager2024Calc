@@ -106,7 +106,7 @@ select,input[type=text]{font-size:16px}
 .muted{color:var(--muted)}
 svg{display:block}
 
-.wrap{max-width:1160px;margin:0 auto;padding:0 20px 48px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 48px;overflow-x:clip}
 
 /* ---------- Header ---------- */
 .top{display:flex;align-items:center;gap:12px;padding:16px 0 10px;padding-top:max(16px,env(safe-area-inset-top))}
@@ -142,7 +142,10 @@ svg{display:block}
 .linkbtn:hover{color:var(--ink)}
 
 /* ---------- Driver tabs ---------- */
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px;scroll-snap-type:x proximity}
+/* the + stays in view; the strip fades at the edge when more drivers are hidden behind it */
+.tabbar{display:flex;align-items:flex-end;gap:2px}
+.tabs{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;margin:0 0 0 -2px;padding:0 0 0 2px;scroll-snap-type:x proximity}
+.tabs.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:11px 14px;border-radius:12px 12px 0 0;scroll-snap-align:start;
   font-weight:600;color:var(--muted);white-space:nowrap;max-width:15em;transition:color 150ms ease}
@@ -151,7 +154,7 @@ svg{display:block}
 .tab i{width:4px;height:16px;border-radius:2px;flex-shrink:0}
 .tab[aria-selected="true"]{background:var(--hero);color:var(--hero-ink)}
 .tab[aria-selected="true"] i{background:var(--hero-ink)!important;opacity:.8}
-.tab.add{font-weight:500;gap:6px}
+.tab.add{flex-shrink:0;font-weight:500;gap:6px}
 .tab.add .plus{font-size:20px;line-height:1;font-weight:400}
 
 /* ---------- Weekend card (the hero) ---------- */
@@ -568,7 +571,10 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
     </button>
   </header>
 
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Drivers"></nav>
+  <div class="tabbar">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Drivers"></nav>
+    <button class="tab add" id="addDriver" type="button" aria-label="Add driver" title="Add driver"><span class="plus" aria-hidden="true">+</span><span class="long" aria-hidden="true">Add driver</span></button>
+  </div>
 
   <section class="weekend" aria-labelledby="trackName">
     <div class="headrow">
@@ -1120,7 +1126,17 @@ function blendColours(){
 function renderTabs(){
   $("tabs").innerHTML=state.slots.map((s,i)=>
     `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" data-i="${i}"><i style="background:${slotColor(s)}"></i><span class="tn">${esc(slotName(s,i))}</span></button>`
-  ).join("")+`<button class="tab add" type="button" data-add="1" aria-label="Add driver" title="Add driver"><span class="plus" aria-hidden="true">+</span><span class="long" aria-hidden="true">Add driver</span></button>`;
+  ).join("");
+  showTab(false);
+}
+function tabFade(){ const t=$("tabs"); t.classList.toggle("more",t.scrollWidth-t.clientWidth-t.scrollLeft>2); }
+/* scroll the tab strip just enough to show the selected driver, clear of the fade */
+function showTab(smooth){
+  const t=$("tabs"), b=t.querySelector('[aria-selected="true"]'); if(!b) return;
+  const l=b.offsetLeft, r=l+b.offsetWidth, room=t.scrollWidth>t.clientWidth?32:0;
+  const to=l<t.scrollLeft?l-2:r>t.scrollLeft+t.clientWidth-room?r-t.clientWidth+room:null;
+  if(to!==null) t.scrollTo({left:to,behavior:smooth&&!reduced()?"smooth":"auto"});
+  tabFade();
 }
 function renderWeekend(){
   const s=cur(), t=TRACK[s.track], cal=calendar(), i=cal.tracks.indexOf(s.track);
@@ -1527,12 +1543,18 @@ function moveTo(slots,id){
 }
 
 $("tabs").addEventListener("click",ev=>{
-  const b=ev.target.closest("button"); if(!b || busy) return;
+  const b=ev.target.closest("button[data-i]"); if(!b || busy) return;
+  const before=state.active; state.active=+b.dataset.i; showSlot(before);
+});
+$("addDriver").addEventListener("click",()=>{
+  if(busy) return;
   const before=state.active;
-  if(b.dataset.add){
-    state.slots.push(newSlot("",cur().track));
-    state.active=state.slots.length-1;
-  }else state.active=+b.dataset.i;
+  state.slots.push(newSlot("",cur().track));
+  state.active=state.slots.length-1; showSlot(before);
+});
+$("tabs").addEventListener("scroll",tabFade,{passive:true});
+addEventListener("resize",tabFade);
+function showSlot(before){
   if(state.active===before) return;
   teamDraft=null; editing=null; shownCount=null; fixed=null;
   blendColours();
@@ -1546,8 +1568,8 @@ $("tabs").addEventListener("click",ev=>{
       el.addEventListener("animationend",()=>el.classList.remove("slidein"),{once:true});
     });
   }
-  $("tabs").querySelector('[aria-selected="true"]').scrollIntoView({block:"nearest",inline:"nearest"});
-});
+  showTab(true);
+}
 /* custom drivers are remembered so they can be picked again in any slot */
 function rememberCustom(s,oldName){
   const name=(s.name||"").trim(); if(!name) return;
@@ -1666,7 +1688,7 @@ function removeSlot(){
   state.active=Math.max(0,state.active-1);
   teamDraft=null; editing=null; fixed=null; shownCount=null;
   blendColours();
-  renderAll();
+  renderAll(); showTab(true);
 }
 $("removeCar").addEventListener("click",removeSlot);
 $("removeCar2").addEventListener("click",removeSlot);
@@ -1926,6 +1948,8 @@ addEventListener("online",()=>toast("Back online"));
 applyTheme();
 renderAll();
 renderSettings();
+showTab(false);
+document.fonts && document.fonts.ready.then(()=>showTab(false));
 if(matchMedia("(min-width:900px)").matches) $("candPanel").open=true;
 window.F1M={PARAMS,STATS,TRACKS,GAME_CALENDARS,effects,solve,smartPick,preset,feasible,findSuspects};
 </script>
