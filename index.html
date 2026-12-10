@@ -14,9 +14,7 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* set the appearance and style before first paint so there is no flash */
 try{const st=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}"), r=document.documentElement;
@@ -24,6 +22,15 @@ try{const st=JSON.parse(localStorage.getItem("f1m24-setup-calc")||"{}"), r=docum
   const t=st.style==="midnight"?"dark":st.theme; if(t) r.dataset.theme=t;}catch(e){}
 </script>
 <style>
+/* Archivo (SIL Open Font License, fonts/OFL.txt) is served from this site,
+   so the page looks the same with no signal. The second file only downloads
+   when a name needs letters outside basic Latin. */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap;
+  src:url(fonts/archivo-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap;
+  src:url(fonts/archivo-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* ---------- Tokens ----------
    Base neutrals per appearance and style. Everything that carries the team
    colour (--accent, --hero, the lightly tinted surfaces...) is computed in
@@ -144,7 +151,8 @@ svg{display:block}
 .tab i{width:4px;height:16px;border-radius:2px;flex-shrink:0}
 .tab[aria-selected="true"]{background:var(--hero);color:var(--hero-ink)}
 .tab[aria-selected="true"] i{background:var(--hero-ink)!important;opacity:.8}
-.tab.add{font-weight:500}
+.tab.add{font-weight:500;gap:6px}
+.tab.add .plus{font-size:20px;line-height:1;font-weight:400}
 
 /* ---------- Weekend card (the hero) ---------- */
 .weekend{position:relative;overflow:hidden;padding:18px 20px 20px;border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);color:var(--hero-ink);
@@ -169,7 +177,7 @@ svg{display:block}
 .trackpick .chev{width:22px;height:22px;flex-shrink:0;margin-bottom:6px;color:var(--hero-dim)}
 .country{font-size:17px;font-weight:600;margin-top:6px}
 .swap{animation:swap 420ms var(--ease-out)}
-@keyframes swap{from{opacity:0;transform:translateX(18px);filter:blur(3px)}}
+@keyframes swap{from{opacity:0;transform:translateX(18px)}}
 .next{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--hero-dim)}
 .next span.circle{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-line);display:grid;place-items:center;color:var(--hero-ink);
   transition:transform 160ms var(--ease-out),border-color 150ms ease}
@@ -356,7 +364,7 @@ svg{display:block}
 .left.found .meter i{background:var(--purple)}
 .btn.go .lbl{display:inline-flex;align-items:center;gap:8px}
 .btn.go .lbl.in{animation:lblin 340ms var(--ease-out)}
-@keyframes lblin{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
+@keyframes lblin{from{opacity:0;transform:translateY(12px)}}
 .btn.go.busy{transform:scale(.98);cursor:progress}
 .btn.go.busy::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.28) 50%,transparent 75%);
@@ -401,6 +409,16 @@ td.split,th.split{border-left:1px solid var(--rule)}
 .candcard .vals{align-self:end;flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-weight:700;font-size:18px;font-variation-settings:"wdth" 75}
 .candcard small{display:block;font-weight:500;font-size:12px;color:var(--muted);font-variation-settings:"wdth" 100}
 
+/* folding panel */
+details.fold > summary{list-style:none;cursor:pointer;padding-bottom:16px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold[open] > summary{padding-bottom:4px}
+details.fold .foldnote{font-size:14px;font-weight:600;color:var(--muted)}
+details.fold .chev{width:20px;height:20px;align-self:center;color:var(--muted);transition:transform 260ms var(--ease-out)}
+details.fold[open] .chev{transform:rotate(180deg)}
+details.fold[open] > summary + div{animation:rise 300ms var(--ease-out)}
+details.fold > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r-lg)}
+
 /* ---------- Help, your data, footer ---------- */
 .removeslot{display:none;justify-content:center;margin-top:14px}
 details.help{margin-top:20px;max-width:65ch}
@@ -413,6 +431,9 @@ details.help p{color:var(--muted)}
 .data h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
 .data p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
 .data .tip{color:var(--ink)}
+.data .offline{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.data .offline svg{width:18px;height:18px;flex-shrink:0;color:var(--green)}
+.data .offline.wait svg{color:var(--muted)}
 .dataactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
 
@@ -472,7 +493,7 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
 /* ---------- Motion ---------- */
 /* switching drivers: the new driver's page slides in */
 .slidein{animation:slidein 460ms var(--ease-out) backwards;animation-delay:calc(var(--n,0) * 45ms)}
-@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 32px));filter:blur(3px)}}
+@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1) * 32px))}}
 /* theme switch crossfade */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
 
@@ -485,6 +506,7 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
   .phead p{display:none}
   .weekend{padding:16px 16px 18px}
   .driverpick{flex:1 1 100%}
+  .tab.add .long{display:none}
   .driverrow .editbtn{flex:0 0 auto}
   #removeCar{display:none}
   .removeslot{display:flex}
@@ -626,10 +648,10 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
   </div>
 
   <div class="stack">
-    <section class="panel" aria-labelledby="hCand" id="candPanel">
-      <div class="phead"><h2 id="hCand">Other setups worth trying</h2></div>
+    <details class="panel fold" id="candPanel">
+      <summary class="phead"><h2 id="hCand">Other setups worth trying</h2><span class="sp"></span><span class="foldnote" id="candNote"></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <div id="cands"></div>
-    </section>
+    </details>
     <section class="panel" aria-labelledby="hRuns">
       <div class="phead"><h2 id="hRuns">Practice runs</h2></div>
       <div id="runs"></div>
@@ -649,11 +671,13 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
     <p>The settings button at the top (the three sliders) has the appearance, three styles, and the calendar: F1 Manager 2024, 2023 or 2022, or one you make yourself. Next track follows that calendar, and going past the last round starts a new season.</p>
     <p>The shaded band under each feedback area is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. On each slider, the small notch marks the base setup and the dashed ring marks the last run.</p>
     <p>If one of your answers can't be right alongside the others, a red card under Driver feedback points to it, says what the driver most likely said, and fixes it in one tap.</p>
+    <p>Once Pit Wall has opened once, it works with no signal: everything is saved on your device, and Your data at the bottom says when it's ready.</p>
   </details>
 
   <section class="data" aria-labelledby="hData">
     <h2 id="hData">Your data</h2>
     <p>Your drivers, teams and runs are saved on this device only. Save a backup to keep them safe or to move them to another phone or computer.</p>
+    <p class="offline wait" id="offlineStatus" hidden><svg aria-hidden="true"><use href="#i-tick"/></svg><span></span></p>
     <p class="tip" id="installTip" hidden><b>On iPhone:</b> add Pit Wall to your Home Screen (tap Share, then Add to Home Screen). Safari can clear saved data for websites you haven't opened in a while, but not for Home Screen apps. It also opens full screen and works without signal.</p>
     <div class="dataactions">
       <button class="btn" id="backupBtn" type="button">Save a backup</button>
@@ -958,7 +982,7 @@ function computePreset(trackId){
 
 /* ============ State ============ */
 const KEY="f1m24-setup-calc";
-const newSlot=(name,track="BH")=>({name,driver:"",track,setup:preset(track),fb:[null,null,null,null,null],runs:[]});
+const newSlot=(name="",track="BH")=>({name,driver:"",track,setup:preset(track),fb:[null,null,null,null,null],runs:[]});
 const validState=s=>!!(s && Array.isArray(s.slots) && s.slots.length && s.slots.every(x=>x && TRACK[x.track] && Array.isArray(x.setup) && Array.isArray(x.runs)));
 /* repair anything odd in saved or restored data, so the page never breaks on it */
 const clampSetup=(v,track)=>Array.isArray(v)&&v.length===5 ? PARAMS.map((p,i)=>Math.max(0,Math.min(p.steps,Math.round(+v[i]||0)))) : preset(track);
@@ -968,6 +992,9 @@ function normalize(st){
     o.runs=(Array.isArray(o.runs)?o.runs:[]).filter(r=>r&&Array.isArray(r.s)).map(r=>({s:clampSetup(r.s,track),fb:cleanFb(r.fb)})); };
   st.slots.forEach(x=>{
     fix(x,x.track);
+    x.name=typeof x.name==="string"?x.name:""; x.driver=typeof x.driver==="string"?x.driver:"";
+    /* older versions named new slots "Driver 1", "Driver 2"...: those were only placeholders */
+    if(!x.driver && /^Driver \d+$/.test(x.name) && !(Array.isArray(st.custom) && st.custom.some(c=>c && c.name===x.name))) x.name="";
     if(x.saved && typeof x.saved==="object") for(const k of Object.keys(x.saved)){ if(TRACK[k]) fix(x.saved[k],k); else delete x.saved[k]; }
     if(x.prev && typeof x.prev==="object") for(const k of Object.keys(x.prev)){ if(TRACK[k]) x.prev[k]=clampSetup(x.prev[k],k); else delete x.prev[k]; }
   });
@@ -984,7 +1011,7 @@ function load(){
     const s=JSON.parse(localStorage.getItem(KEY));
     if(validState(s)) return normalize(s);
   }catch(e){}
-  return normalize({active:0,theme:null,slots:[newSlot("Driver 1"),newSlot("Driver 2")]});
+  return normalize({active:0,theme:null,slots:[newSlot(),newSlot()]});
 }
 let state=load();
 let result=null;      // solver output for the active car
@@ -1093,7 +1120,7 @@ function blendColours(){
 function renderTabs(){
   $("tabs").innerHTML=state.slots.map((s,i)=>
     `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" data-i="${i}"><i style="background:${slotColor(s)}"></i><span class="tn">${esc(slotName(s,i))}</span></button>`
-  ).join("")+`<button class="tab add" type="button" data-add="1">+ Add driver</button>`;
+  ).join("")+`<button class="tab add" type="button" data-add="1" aria-label="Add driver" title="Add driver"><span class="plus" aria-hidden="true">+</span><span class="long" aria-hidden="true">Add driver</span></button>`;
 }
 function renderWeekend(){
   const s=cur(), t=TRACK[s.track], cal=calendar(), i=cal.tracks.indexOf(s.track);
@@ -1108,11 +1135,13 @@ function renderWeekend(){
     +(others.length?`<optgroup label="Other tracks">${others.map(x=>`<option value="${x.id}">${esc(x.name)}, ${esc(x.place)}</option>`).join("")}</optgroup>`:"");
   $("trackSel").value=s.track;
   const mine=state.custom, saved=!d && mine.some(c=>c.name===s.name);
-  $("driverSel").innerHTML=`<option value="">New driver…</option>`
+  /* until a driver is picked, the list opens on a "Pick a driver" line */
+  $("driverSel").innerHTML=(d||saved?"":`<option value="-" disabled>${s.name?esc(s.name):"Pick a driver"}</option>`)
+    +`<option value="">New driver…</option>`
     +(mine.length?`<optgroup label="Your drivers">${mine.map(c=>`<option value="c:${esc(c.name)}">${esc(c.name)}</option>`).join("")}</optgroup>`:"")
     +TEAMS.map(([team,,ds])=>`<optgroup label="${esc(team)}">${ds.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
-  $("driverSel").value=d?s.driver:saved?"c:"+s.name:"";
-  $("driverName").textContent=d?s.driver:(s.name||"New driver");
+  $("driverSel").value=d?s.driver:saved?"c:"+s.name:(editing===s && !s.name)?"":"-";
+  $("driverName").textContent=d?s.driver:(s.name||(editing===s?"New driver":"Pick a driver"));
   /* team picker: 2024 teams, your teams, or make a new one */
   const tm=slotTeam(s), own=state.teams;
   $("teamSel").innerHTML=(d?"":`<option value="">No team</option>`)
@@ -1123,9 +1152,9 @@ function renderWeekend(){
   $("teamLabel").textContent=tm?tm.team:"No team";
   /* editors fold away once saved; Edit brings them back */
   const ownTeam=!!(s.team && userTeam(s.team));
-  $("nameWrap").hidden=!!d || (saved && editing!==s);
+  $("nameWrap").hidden=!!d || editing!==s;
   $("teamWrap").hidden=!teamDraft;
-  $("editDriver").hidden=!((!d && saved && editing!==s) || (ownTeam && !teamDraft));
+  $("editDriver").hidden=!((!d && s.name && editing!==s) || (ownTeam && !teamDraft));
   if(document.activeElement!==$("carName")) $("carName").value=s.name;
   if(teamDraft){
     if(document.activeElement!==$("teamNameIn")) $("teamNameIn").value=teamDraft.name;
@@ -1269,6 +1298,7 @@ function renderCands(){
   const list=result.top.map((c,i)=>({...c,i})).filter(c=>!c.s.every((v,j)=>v===now[j])).slice(0,5);
   $("candPanel").hidden=!s.runs.length || !list.length || isDone(s);
   if($("candPanel").hidden) return;
+  $("candNote").textContent=`${list.length} more`;
   const use=c=>`<button class="btn sm" type="button" data-cand="${c.i}">Use</button>`;
   const table=`<div class="tablewrap hide-sm"><table>
     <thead><tr><th></th>${PARAMS.map(p=>`<th>${p.name}</th>`).join("")}<th></th></tr></thead>
@@ -1500,7 +1530,7 @@ $("tabs").addEventListener("click",ev=>{
   const b=ev.target.closest("button"); if(!b || busy) return;
   const before=state.active;
   if(b.dataset.add){
-    state.slots.push(newSlot("Driver "+(state.slots.length+1),cur().track));
+    state.slots.push(newSlot("",cur().track));
     state.active=state.slots.length-1;
   }else state.active=+b.dataset.i;
   if(state.active===before) return;
@@ -1874,12 +1904,29 @@ $("restoreFile").addEventListener("change",async ev=>{
   const standalone=navigator.standalone || matchMedia("(display-mode: standalone)").matches;
   $("installTip").hidden=!(ios && !standalone);
 }
-/* open with no signal; always load the newest version when online */
-if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* Offline: the service worker keeps a copy of the app and its fonts, and
+   always loads the newest version when there's signal. "Your data" says
+   when the copy is complete, so you know it's safe to go offline. */
+function setOfflineStatus(ready){
+  const el=$("offlineStatus"); el.hidden=false; el.classList.toggle("wait",!ready);
+  el.querySelector("span").textContent=ready?"Ready to use offline on this device.":"Saving a copy for offline use…";
+}
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  navigator.serviceWorker.addEventListener("message",ev=>{ if(ev.data && ev.data.type==="offline-status") setOfflineStatus(ev.data.ready); });
+  navigator.serviceWorker.ready.then(reg=>{
+    setOfflineStatus(false);
+    const ask=()=>{ if(reg.active) reg.active.postMessage("offline-status"); };
+    ask(); setTimeout(ask,1500); setTimeout(ask,6000);
+  }).catch(()=>{});
+}
+addEventListener("offline",()=>toast("You're offline. Pit Wall keeps working."));
+addEventListener("online",()=>toast("Back online"));
 
 applyTheme();
 renderAll();
 renderSettings();
+if(matchMedia("(min-width:900px)").matches) $("candPanel").open=true;
 window.F1M={PARAMS,STATS,TRACKS,GAME_CALENDARS,effects,solve,smartPick,preset,feasible,findSuspects};
 </script>
 </body>
