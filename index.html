@@ -468,6 +468,9 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
   padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--ground0);font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);
   transition:opacity 220ms ease,transform 320ms var(--ease-out)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.act{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px;white-space:nowrap}
+.toast.act.on{pointer-events:auto}
+.toast button{border:0;border-radius:999px;padding:8px 14px;min-height:36px;font:inherit;background:var(--accent);color:var(--on-accent);cursor:pointer}
 
 /* ---------- Motion ---------- */
 /* switching drivers: the new driver's page slides in */
@@ -966,13 +969,17 @@ const cleanFb=fb=>PARAMS.map((_,k)=>Array.isArray(fb)&&FBNAME[fb[k]]?fb[k]:null)
 function normalize(st){
   const fix=(o,track)=>{ o.setup=clampSetup(o.setup,track); o.fb=cleanFb(o.fb);
     o.runs=(Array.isArray(o.runs)?o.runs:[]).filter(r=>r&&Array.isArray(r.s)).map(r=>({s:clampSetup(r.s,track),fb:cleanFb(r.fb)})); };
+  const str=v=>typeof v==="string"?v:"";
   st.slots.forEach(x=>{
+    x.name=str(x.name); x.driver=str(x.driver); x.team=str(x.team);
+    x.season=Math.max(1,Math.floor(+x.season)||1);
     fix(x,x.track);
     if(x.saved && typeof x.saved==="object") for(const k of Object.keys(x.saved)){ if(TRACK[k]) fix(x.saved[k],k); else delete x.saved[k]; }
     if(x.prev && typeof x.prev==="object") for(const k of Object.keys(x.prev)){ if(TRACK[k]) x.prev[k]=clampSetup(x.prev[k],k); else delete x.prev[k]; }
   });
-  st.teams=(Array.isArray(st.teams)?st.teams:[]).filter(t=>t&&t.name&&/^#[0-9a-f]{6}$/i.test(t.color));
-  st.custom=(Array.isArray(st.custom)?st.custom:[]).filter(c=>c&&c.name);
+  st.teams=(Array.isArray(st.teams)?st.teams:[]).filter(t=>t&&typeof t.name==="string"&&t.name&&/^#[0-9a-f]{6}$/i.test(t.color));
+  st.custom=(Array.isArray(st.custom)?st.custom:[]).filter(c=>c&&typeof c.name==="string"&&c.name).map(c=>({name:c.name,team:str(c.team)}));
+  if(!["light","dark"].includes(st.theme)) st.theme=null;
   st.calendars=(Array.isArray(st.calendars)?st.calendars:[]).filter(c=>c&&c.id&&Array.isArray(c.tracks))
     .map(c=>({id:String(c.id),name:String(c.name||"My calendar"),tracks:c.tracks.filter(t=>TRACK[t])})).filter(c=>c.tracks.length);
   if(!["livery","carbon","midnight"].includes(st.style)) st.style="livery";
@@ -1092,7 +1099,7 @@ function blendColours(){
 }
 function renderTabs(){
   $("tabs").innerHTML=state.slots.map((s,i)=>
-    `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" data-i="${i}"><i style="background:${slotColor(s)}"></i><span class="tn">${esc(slotName(s,i))}</span></button>`
+    `<button class="tab" role="tab" type="button" aria-selected="${i===state.active}" tabindex="${i===state.active?0:-1}" data-i="${i}"><i style="background:${slotColor(s)}"></i><span class="tn">${esc(slotName(s,i))}</span></button>`
   ).join("")+`<button class="tab add" type="button" data-add="1">+ Add driver</button>`;
 }
 function renderWeekend(){
@@ -1434,13 +1441,14 @@ async function findSetup(){
     return;
   }
   busy=true; fixed=null; clearTimeout(findSetup.label);
+  const ran={s:s.setup.slice(),fb:s.fb.slice()};   // what was on the car when Find was pressed
   if(anim){ btn.classList.add("busy"); setLabel(`Working out the next setup <span class="dots"><i></i><i></i><i></i></span>`); await sleep(520); }
-  s.runs.push({s:s.setup.slice(),fb:s.fb.slice()});
+  s.runs.push(ran);
   s.fb=[null,null,null,null,null];
   freshSectors=true;
   result=solve(s,true);
   const last=lastRun(), done=last.fb.every(f=>f==="o");
-  const from=s.setup.slice();
+  const from=ran.s.slice();
   if(!done){ const next=smartPick(s,result); if(next) s.setup=next.slice(); }
   const to=s.setup.slice();
   renderAll();
@@ -1517,6 +1525,15 @@ $("tabs").addEventListener("click",ev=>{
     });
   }
   $("tabs").querySelector('[aria-selected="true"]').scrollIntoView({block:"nearest",inline:"nearest"});
+});
+/* arrow keys move between drivers, as in any tab list */
+$("tabs").addEventListener("keydown",ev=>{
+  const n=state.slots.length, i=state.active;
+  const to={ArrowRight:(i+1)%n,ArrowLeft:(i-1+n)%n,Home:0,End:n-1}[ev.key];
+  if(to===undefined || !ev.target.closest('[role="tab"]')) return;
+  ev.preventDefault();
+  if(to!==i) $("tabs").querySelector(`[data-i="${to}"]`).click();
+  $("tabs").querySelector(`[data-i="${state.active}"]`).focus();
 });
 /* custom drivers are remembered so they can be picked again in any slot */
 function rememberCustom(s,oldName){
@@ -1624,7 +1641,7 @@ $("nextTrack").addEventListener("click",()=>{
   const order=calendar().tracks, from=cur().track, i=order.indexOf(from), group=state.slots.filter(x=>x.track===from);
   if(i>=0 && i+1>=order.length){
     group.forEach(x=>startSeason(x,order[0]));
-    shownCount=null; swapTrack=true; teamDraft=null;
+    shownCount=null; swapTrack=true; teamDraft=null; fixed=null;
     note=`<strong>New season.</strong> <span class="muted">Every track starts fresh. Where you finished last year is one tap away under Setup.</span>`;
     renderAll(); note=null;
   }else moveTo(group,order[i<0?0:i+1]);
@@ -1641,26 +1658,30 @@ function removeSlot(){
 $("removeCar").addEventListener("click",removeSlot);
 $("removeCar2").addEventListener("click",removeSlot);
 $("setupRows").addEventListener("input",ev=>{
-  if(ev.target.type==="range") setParam(+ev.target.dataset.i,+ev.target.value);
+  if(ev.target.type!=="range") return;
+  const i=+ev.target.dataset.i;
+  /* while a run is being saved the car is fixed: hold the slider where it was */
+  if(busy){ ev.target.value=cur().setup[i]; sliderFill(ev.target); return; }
+  setParam(i,+ev.target.value);
 });
 $("setupRows").addEventListener("click",ev=>{
-  const b=ev.target.closest("button[data-step]"); if(!b) return;
+  const b=ev.target.closest("button[data-step]"); if(!b || busy) return;
   const i=+b.dataset.i; setParam(i,cur().setup[i]+ +b.dataset.step);
 });
 $("fbRows").addEventListener("click",ev=>{
-  const b=ev.target.closest(".chip"); if(!b) return;
+  const b=ev.target.closest(".chip"); if(!b || busy) return;
   const s=cur(), k=+b.dataset.k;
   s.fb[k]=s.fb[k]===b.dataset.f?null:b.dataset.f;
   setChips(k);
   if(navigator.vibrate) navigator.vibrate(8);
   save();
 });
-$("presetBtn").addEventListener("click",()=>{ const b=preset(cur().track); bump=changed(b); cur().setup=b; renderAll(); });
+$("presetBtn").addEventListener("click",()=>{ if(busy) return; const b=preset(cur().track); bump=changed(b); cur().setup=b; renderAll(); });
 $("seasonBtn").addEventListener("click",()=>{
-  const s=cur(), ps=s.prev && s.prev[s.track]; if(!ps) return;
+  const s=cur(), ps=s.prev && s.prev[s.track]; if(!ps || busy) return;
   bump=changed(ps); s.setup=ps.slice(); renderAll();
 });
-$("lastBtn").addEventListener("click",()=>{ const l=lastRun(); if(l){ bump=changed(l.s); cur().setup=l.s.slice(); renderAll(); } });
+$("lastBtn").addEventListener("click",()=>{ const l=lastRun(); if(l && !busy){ bump=changed(l.s); cur().setup=l.s.slice(); renderAll(); } });
 $("findBtn").addEventListener("click",findSetup);
 /* fixing a clash: change or drop the odd answer, or drop the run */
 $("check").addEventListener("click",ev=>{
@@ -1694,16 +1715,24 @@ $("changes").addEventListener("click",ev=>{
   renderChanges();
 });
 $("cands").addEventListener("click",ev=>{
-  const b=ev.target.closest("button[data-cand]"); if(!b) return;
+  const b=ev.target.closest("button[data-cand]"); if(!b || busy) return;
   const next=result.top[+b.dataset.cand].s;
   bump=changed(next); cur().setup=next.slice(); renderAll();
   if(matchMedia("(max-width:899px)").matches) $("hSetup").scrollIntoView({behavior:reduced()?"auto":"smooth"});
 });
 $("runs").addEventListener("click",ev=>{
-  const b=ev.target.closest("button"); if(!b) return;
+  const b=ev.target.closest("button"); if(!b || busy) return;
   const s=cur();
   if(b.dataset.loadrun!==undefined){ const r=s.runs[+b.dataset.loadrun].s; bump=changed(r); s.setup=r.slice(); }
-  else if(b.dataset.delrun!==undefined){ s.runs.splice(+b.dataset.delrun,1); }
+  else if(b.dataset.delrun!==undefined){
+    /* Delete sits next to Load, so it doesn't ask first: it can be undone instead */
+    const j=+b.dataset.delrun, list=s.runs, [gone]=list.splice(j,1);
+    toast(`Run ${j+1} deleted`,{label:"Undo",fn:()=>{
+      list.splice(Math.min(j,list.length),0,gone); shownCount=null; fixed=null; renderAll(); toast(`Run ${j+1} is back`);
+    }});
+    shownCount=null;
+  }else return;
+  fixed=null;
   renderAll();
 });
 /* Clear all: this driver's feedback and runs at this track, back to the base setup */
@@ -1829,10 +1858,19 @@ $("calDelete").addEventListener("click",()=>{
 });
 
 /* ---------- Copy the setup, and short messages ---------- */
-function toast(msg){
-  const t=$("toast"); t.textContent=msg; t.classList.add("on");
-  clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),1900);
+/* undo: an optional {label, fn}; the message then stays up longer and has a button */
+function toast(msg,undo){
+  const t=$("toast"); t.textContent=msg; t.classList.toggle("act",!!undo);
+  toast.undo=undo||null;
+  if(undo){ const b=document.createElement("button"); b.type="button"; b.textContent=undo.label||"Undo"; t.appendChild(b); }
+  t.classList.add("on");
+  clearTimeout(toast.t); toast.t=setTimeout(hideToast,undo?6000:1900);
 }
+function hideToast(){ $("toast").classList.remove("on"); toast.undo=null; }
+$("toast").addEventListener("click",ev=>{
+  if(!ev.target.closest("button") || !toast.undo) return;
+  const u=toast.undo; hideToast(); u.fn();
+});
 $("copyBtn").addEventListener("click",async()=>{
   const s=cur(), text=`${slotName(s,state.active)} at ${TRACK[s.track].place}: `+PARAMS.map((p,i)=>`${p.name} ${p.fmt(s.setup[i])}`).join(", ");
   try{ await navigator.clipboard.writeText(text); toast("Setup copied"); }

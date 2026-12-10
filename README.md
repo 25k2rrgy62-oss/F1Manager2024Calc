@@ -13,7 +13,7 @@ It is one static page (`index.html`). There is no server, no account, no ads and
 5. Repeat until all five areas are Optimal. The bar under the feedback shows how many of the 1,012,095 possible setups are still left.
 6. If one of your answers can't be true alongside the others (a mis-tap, or the car in the game not matching the sliders), a red card under **Driver feedback** points to the answer or run that doesn't fit, says what the driver most likely said, and fixes it in one tap.
 
-**Next track** moves the drivers at that track to the next round of the calendar. Each driver's runs are saved per track within a season; going past the last round starts a new season, where every track starts fresh and **Use last season's setup** puts back where that driver finished there last year. **Clear all** wipes this driver's feedback and runs at the current track.
+**Next track** moves the drivers at that track to the next round of the calendar. Each driver's runs are saved per track within a season; going past the last round starts a new season, where every track starts fresh and **Use last season's setup** puts back where that driver finished there last year. **Clear all** wipes this driver's feedback and runs at the current track. Deleting a single practice run doesn't ask first; tap **Undo** in the message that appears to bring it back.
 
 ### Settings
 
