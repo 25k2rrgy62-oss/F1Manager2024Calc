@@ -143,11 +143,12 @@ svg{display:block}
 
 /* ---------- Driver tabs ---------- */
 /* the + stays in view; the strip fades at the edge when more drivers are hidden behind it */
+/* no scroll snapping: it pulled the selected tab back under the fade after showTab scrolled to it */
 .tabbar{display:flex;align-items:flex-end;gap:2px}
-.tabs{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;margin:0 0 0 -2px;padding:0 0 0 2px;scroll-snap-type:x proximity}
+.tabs{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;margin:0 0 0 -2px;padding:0 0 0 2px}
 .tabs.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:11px 14px;border-radius:12px 12px 0 0;scroll-snap-align:start;
+.tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:11px 14px;border-radius:12px 12px 0 0;
   font-weight:600;color:var(--muted);white-space:nowrap;max-width:15em;transition:color 150ms ease}
 .tab .tn{overflow:hidden;text-overflow:ellipsis}
 @media (hover:hover){.tab:hover{color:var(--ink)}}
@@ -1553,7 +1554,8 @@ $("addDriver").addEventListener("click",()=>{
   state.active=state.slots.length-1; showSlot(before);
 });
 $("tabs").addEventListener("scroll",tabFade,{passive:true});
-addEventListener("resize",tabFade);
+/* after a resize or rotation, bring the selected driver back into view (this also updates the fade) */
+addEventListener("resize",()=>showTab(false));
 function showSlot(before){
   if(state.active===before) return;
   teamDraft=null; editing=null; shownCount=null; fixed=null;
@@ -1938,8 +1940,15 @@ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.addEventListener("message",ev=>{ if(ev.data && ev.data.type==="offline-status") setOfflineStatus(ev.data.ready); });
   navigator.serviceWorker.ready.then(reg=>{
     setOfflineStatus(false);
-    const ask=()=>{ if(reg.active) reg.active.postMessage("offline-status"); };
-    ask(); setTimeout(ask,1500); setTimeout(ask,6000);
+    const ask=w=>{ w=w||reg.active; if(w) w.postMessage("offline-status"); };
+    ask(); setTimeout(()=>ask(),1500); setTimeout(()=>ask(),6000);
+    /* An older service worker can't answer, and a new one may take longer
+       than the timers above to download. So ask again the moment a new one
+       takes over, instead of waiting on "Saving a copy…" for good. */
+    const watch=w=>{ if(w) w.addEventListener("statechange",()=>{ if(w.state==="activated") ask(w); }); };
+    watch(reg.installing); watch(reg.waiting);
+    reg.addEventListener("updatefound",()=>watch(reg.installing));
+    navigator.serviceWorker.addEventListener("controllerchange",()=>ask(navigator.serviceWorker.controller));
   }).catch(()=>{});
 }
 addEventListener("offline",()=>toast("You're offline. Pit Wall keeps working."));
