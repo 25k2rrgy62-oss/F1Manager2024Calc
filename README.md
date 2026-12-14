@@ -1,6 +1,6 @@
 # Pit Wall: F1 Manager Setup Calculator
 
-A car setup calculator for **F1 Manager 2024**, which also works with 2023 and 2022. Enter the setup you ran and what the driver said about it, and it works out the next setup to try.
+A car setup calculator for **F1 Manager 2024**, which also works with 2023 and 2022, and with Sector 33's **2026 season mod** for F1 Manager 24. Enter the setup you ran and what the driver said about it, and it works out the next setup to try.
 
 It is one static page (`index.html`). There is no server, no account, no ads and no tracking. Once it has been opened, it works without signal, and when you are online it always loads the newest version.
 
@@ -19,12 +19,17 @@ It is one static page (`index.html`). There is no server, no account, no ads and
 
 The settings button (three sliders, top right) has:
 
+- **Game:** F1 Manager 2024, or the 2026 season (Sector 33 mod). This sets the driver and team lists and switches to that game's calendar. Your drivers and runs are kept; a driver who isn't on the chosen grid keeps their old team.
 - **Appearance:** Auto (follows your phone), Light or Dark. The sun/moon button switches quickly.
 - **Style:**
   - **Livery:** the weekend card in a calm, deep version of your team's colour.
   - **Carbon:** neutral, with the team colour only as an accent.
   - **Midnight:** black and dim, for playing in the dark.
-- **Calendar:** F1 Manager 2024 (24 rounds), 2023 (23) or 2022 (22, with Paul Ricard), or your own: name it and tap the tracks in race order.
+- **Calendar:** F1 Manager 2024 (24 rounds), 2023 (23), 2022 (22, with Paul Ricard), the 2026 season (23), or your own: name it and tap the tracks in race order.
+
+### The 2026 season mod
+
+The 2026 option follows the real 2026 season: 11 teams with Audi and Cadillac, the 2026 driver line-ups, and the 2026 calendar. Madrid's new circuit isn't a track in F1 Manager 24, so that round is left out (23 rounds), and Imola is gone. If your copy of the mod runs a different calendar, make your own under Calendar. The mod runs on F1 Manager 24 and keeps its setup system, so the setup maths and base setups are the same as for 2024. Pit Wall isn't connected to Sector 33.
 
 Team colours are never painted raw across big areas. The page keeps the team's hue but sets a comfortable brightness and caps how vivid it gets, so even neon colours stay easy on the eyes and text stays readable.
 
