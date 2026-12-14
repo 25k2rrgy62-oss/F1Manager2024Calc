@@ -29,7 +29,7 @@ The settings button (three sliders, top right) has:
 
 ### The 2026 season mod
 
-The 2026 option follows the real 2026 season: 11 teams with Audi and Cadillac, the 2026 driver line-ups, and the 2026 calendar. Madrid's new circuit isn't a track in F1 Manager 24, so that round is left out (23 rounds), and Imola is gone. If your copy of the mod runs a different calendar, make your own under Calendar. The mod runs on F1 Manager 24 and keeps its setup system, so the setup maths and base setups are the same as for 2024. Pit Wall isn't connected to Sector 33.
+The 2026 option follows the real 2026 season: 11 teams with Audi and Cadillac, the 2026 driver line-ups, and the 2026 calendar. Madrid's new circuit isn't a track in F1 Manager 24, so that round is left out (23 rounds), and Imola is gone. With the 2026 game chosen, the track picker and the calendar editor only offer those 23 tracks, so Imola and Paul Ricard don't appear. A driver who is already at one of them keeps it until they move on. If your copy of the mod runs a different calendar, make your own under Calendar. The mod runs on F1 Manager 24 and keeps its setup system, so the setup maths and base setups are the same as for 2024. Pit Wall isn't connected to Sector 33.
 
 Team colours are never painted raw across big areas. The page keeps the team's hue but sets a comfortable brightness and caps how vivid it gets, so even neon colours stay easy on the eyes and text stays readable.
 

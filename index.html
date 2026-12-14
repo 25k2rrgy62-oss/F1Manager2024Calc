@@ -806,8 +806,10 @@ const TEAMS_2026 = [
 ];
 const GRIDS = {
   "2024":{id:"2024", name:"F1 Manager 2024", label:"2024 teams", cal:"f1m24", teams:TEAMS_2024},
-  "2026":{id:"2026", name:"2026 mod by Sector 33", label:"2026 teams", cal:"s33-26", teams:TEAMS_2026},
+  "2026":{id:"2026", name:"2026 mod by Sector 33", label:"2026 teams", cal:"s33-26", teams:TEAMS_2026, onlyCal:true},
 };
+/* the tracks a game offers: every track, or for the 2026 mod only the ones on its calendar */
+const inGame=id=>{ const g=grid(); return !g.onlyCal || GAME_CALENDARS.find(c=>c.id===g.cal).tracks.includes(id); };
 /* a driver or team is looked up on the chosen grid first, then on the other
    one, so a driver who left the grid keeps the team they had */
 const gridsInOrder=()=>{ const g=grid(); return [g,...Object.values(GRIDS).filter(x=>x!==g)]; };
@@ -1154,7 +1156,8 @@ function renderWeekend(){
   $("country").textContent=t.name;
   if(swapTrack && !reduced()){ restart($("trackName"),"swap"); restart($("country"),"swap"); }
   swapTrack=false;
-  const others=TRACKS.filter(x=>!cal.tracks.includes(x.id));
+  /* a driver already at a track the game doesn't have keeps it in the list */
+  const others=TRACKS.filter(x=>!cal.tracks.includes(x.id) && (inGame(x.id) || x.id===s.track));
   $("trackSel").innerHTML=`<optgroup label="${esc(cal.name)}">`+cal.tracks.map((id,n)=>`<option value="${id}">${n+1}. ${esc(TRACK[id].name)}, ${esc(TRACK[id].place)}</option>`).join("")+`</optgroup>`
     +(others.length?`<optgroup label="Other tracks">${others.map(x=>`<option value="${x.id}">${esc(x.name)}, ${esc(x.place)}</option>`).join("")}</optgroup>`:"");
   $("trackSel").value=s.track;
@@ -1850,7 +1853,7 @@ function renderSettings(){
 function renderCalEditor(){
   if(document.activeElement!==$("calName")) $("calName").value=calDraft.name;
   const order=calDraft.tracks, first=GAME_CALENDARS[0].tracks;
-  const all=[...first,...TRACKS.map(t=>t.id).filter(id=>!first.includes(id))];
+  const all=[...first,...TRACKS.map(t=>t.id).filter(id=>!first.includes(id))].filter(id=>inGame(id) || order.includes(id));
   $("calTracks").innerHTML=all.map(id=>{ const n=order.indexOf(id);
     return `<button class="tchip" type="button" aria-pressed="${n>=0}" data-track="${id}"><span class="no">${n>=0?n+1:"+"}</span><span class="tl">${esc(TRACK[id].name)}</span></button>`; }).join("");
   $("calCount").textContent=`${order.length} round${order.length===1?"":"s"} so far.`;
