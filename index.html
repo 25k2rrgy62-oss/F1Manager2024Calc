@@ -537,7 +537,7 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
   .hide-sm{display:none}
   .only-sm{display:block}
   .tablewrap{padding:0}
-  #presetBtn,#lastBtn,#seasonBtn,#copyBtn{flex:1 1 calc(50% - 4px);white-space:nowrap}
+  #presetBtn,#lastBtn,#seasonBtn{flex:1 1 calc(50% - 4px);white-space:nowrap}
   .dock{flex-wrap:wrap;row-gap:10px;padding-bottom:18px}
   .dock .left{flex:1 1 100%}
   .dock .btn.go{flex:1}
@@ -645,7 +645,6 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
         <button class="btn" id="presetBtn" type="button">Load base setup</button>
         <button class="btn ghost" id="lastBtn" type="button">Back to last run</button>
         <button class="btn" id="seasonBtn" type="button">Use last season's setup</button>
-        <button class="btn ghost" id="copyBtn" type="button">Copy setup</button>
       </div>
     </section>
 
@@ -1980,7 +1979,7 @@ $("calDelete").addEventListener("click",()=>{
   calDraft=null; renderAll(); renderSettings();
 });
 
-/* ---------- Copy the setup, and short messages ---------- */
+/* ---------- Short messages ---------- */
 /* undo: an optional {label, fn}; the message then stays up longer and has a button */
 function toast(msg,undo){
   const t=$("toast"); t.textContent=msg; t.classList.toggle("act",!!undo);
@@ -1993,11 +1992,6 @@ function hideToast(){ $("toast").classList.remove("on"); toast.undo=null; }
 $("toast").addEventListener("click",ev=>{
   if(!ev.target.closest("button") || !toast.undo) return;
   const u=toast.undo; hideToast(); u.fn();
-});
-$("copyBtn").addEventListener("click",async()=>{
-  const s=cur(), text=`${slotName(s,state.active)} at ${TRACK[s.track].place}: `+PARAMS.map((p,i)=>`${p.name} ${p.fmt(s.setup[i])}`).join(", ");
-  try{ await navigator.clipboard.writeText(text); toast("Setup copied"); }
-  catch(e){ if(navigator.share) navigator.share({text}).catch(()=>{}); else prompt("Copy this setup:",text); }
 });
 
 /* ---------- Your data: backup and restore ---------- */
