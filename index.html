@@ -459,6 +459,7 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
 .choices.two{grid-template-columns:repeat(2,1fr)}
 .choice small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
 .choices.two .choice{padding:8px 6px;line-height:1.25}
+.caled .choices{margin-bottom:12px}
 .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stylecard{display:grid;gap:8px;padding:10px;border-radius:14px;border:2px solid var(--rule);background:var(--sheet-2);text-align:left;transition:border-color 200ms ease,transform 160ms var(--ease-out)}
 .stylecard:active{transform:scale(.97)}
@@ -681,7 +682,7 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
       <li>Press <strong>Find next setup</strong>. The run is saved and the sliders move to the next setup to try.</li>
       <li>Repeat until every area is purple (Optimal).</li>
     </ol>
-    <p>The settings button at the top (the three sliders) has the game (F1 Manager 2024, or the 2026 season from Sector 33's mod), the appearance, three styles, and the calendar: F1 Manager 2024, 2023, 2022, the 2026 season, or one you make yourself. Next track follows that calendar, and going past the last round starts a new season.</p>
+    <p>The settings button at the top (the three sliders) has the game, which sets the drivers, teams and calendar (F1 Manager 2024, 2023, 2022, the 2026 season from Sector 33's mod, or a calendar you make yourself), the appearance, and three styles. Next track follows that calendar, and going past the last round starts a new season.</p>
     <p>The shaded band under each feedback area is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. On each slider, the small notch marks the base setup and the dashed ring marks the last run.</p>
     <p>If one of your answers can't be right alongside the others, a red card under Driver feedback points to it, says what the driver most likely said, and fixes it in one tap.</p>
     <p>Once Pit Wall has opened once, it works with no signal: everything is saved on your device, and Your data at the bottom says when it's ready.</p>
@@ -708,24 +709,15 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
   <div class="sheet-in">
     <div class="sheet-head"><h2 id="hSettings">Settings</h2><button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
     <h3>Game</h3>
-    <p class="hint">Sets the drivers, teams and calendar. The setup maths is the same for both.</p>
-    <div class="choices two" id="gameChoices" role="radiogroup" aria-label="Game">
-      <button class="choice" type="button" role="radio" data-grid="2024">F1 Manager 2024<small>2024 grid</small></button>
-      <button class="choice" type="button" role="radio" data-grid="2026">2026 season<small>Sector 33 mod</small></button>
-    </div>
-    <h3>Appearance</h3>
-    <div class="choices" id="apprChoices" role="radiogroup" aria-label="Appearance">
-      <button class="choice" type="button" role="radio" data-appr="auto">Auto</button>
-      <button class="choice" type="button" role="radio" data-appr="light">Light</button>
-      <button class="choice" type="button" role="radio" data-appr="dark">Dark</button>
-    </div>
-    <h3>Style</h3>
-    <div class="styles" id="styleChoices" role="radiogroup" aria-label="Style"></div>
-    <h3>Calendar</h3>
-    <p class="hint" id="calIntro">Sets the round order for Next track. Pick your game's calendar, or make your own for a career save.</p>
-    <div class="cals" id="calList" role="radiogroup" aria-label="Calendar"></div>
+    <p class="hint" id="calIntro">Sets the drivers, teams and the round order for Next track. Make your own calendar for a career save.</p>
+    <div class="cals" id="calList" role="radiogroup" aria-label="Game"></div>
     <div class="caled" id="calEditor" hidden>
       <input type="text" id="calName" maxlength="32" placeholder="Calendar name" aria-label="Calendar name" autocomplete="off">
+      <p class="hint">Drivers and teams</p>
+      <div class="choices two" id="calGrid" role="radiogroup" aria-label="Drivers and teams">
+        <button class="choice" type="button" role="radio" data-grid="2024">2024 grid<small>F1 Manager 2024</small></button>
+        <button class="choice" type="button" role="radio" data-grid="2026">2026 grid<small>Sector 33 mod</small></button>
+      </div>
       <p class="hint">Tap the tracks in race order. Tap a numbered track to take it out. <span class="count" id="calCount"></span> <button class="linkbtn" id="calClear" type="button">Start empty</button></p>
       <div class="trackchips" id="calTracks"></div>
       <div class="caledactions">
@@ -735,6 +727,14 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
         <button class="linkbtn" id="calDelete" type="button">Delete calendar</button>
       </div>
     </div>
+    <h3>Appearance</h3>
+    <div class="choices" id="apprChoices" role="radiogroup" aria-label="Appearance">
+      <button class="choice" type="button" role="radio" data-appr="auto">Auto</button>
+      <button class="choice" type="button" role="radio" data-appr="light">Light</button>
+      <button class="choice" type="button" role="radio" data-appr="dark">Dark</button>
+    </div>
+    <h3>Style</h3>
+    <div class="styles" id="styleChoices" role="radiogroup" aria-label="Style"></div>
   </div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -798,18 +798,19 @@ const TRACKS = [
   {id:"AE", name:"Abu Dhabi",      place:"Yas Marina",    win:[[.45,.53],[.49,.62],[.48,.62],[.47,.69],[.44,.56]]},
   {id:"FR", name:"France",         place:"Paul Ricard",   win:[[.58,.63],[.34,.44],[.50,.60],[.41,.56],[.62,.70]]},
 ];
-/* each game's season, in race order; your own calendars are added in Settings */
+/* each game's season, in race order, with the grid it uses; your own
+   calendars are added in Settings and pick their grid there */
 const GAME_CALENDARS = [
-  {id:"f1m24", name:"F1 Manager 2024", tracks:["BH","SA","AU","JP","CN","MIA","EMI","MC","CA","ES","AT","GB","HU","BE","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
-  {id:"f1m23", name:"F1 Manager 2023", tracks:["BH","SA","AU","AZ","MIA","EMI","MC","ES","CA","AT","GB","HU","BE","NL","IT","SG","JP","QA","US","MX","BR","LV","AE"]},
-  {id:"f1m22", name:"F1 Manager 2022", tracks:["BH","SA","AU","EMI","MIA","ES","MC","AZ","CA","GB","AT","FR","HU","BE","NL","IT","SG","JP","US","MX","BR","AE"]},
+  {id:"f1m24", grid:"2024", name:"F1 Manager 2024", tracks:["BH","SA","AU","JP","CN","MIA","EMI","MC","CA","ES","AT","GB","HU","BE","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
+  {id:"f1m23", grid:"2024", name:"F1 Manager 2023", tracks:["BH","SA","AU","AZ","MIA","EMI","MC","ES","CA","AT","GB","HU","BE","NL","IT","SG","JP","QA","US","MX","BR","LV","AE"]},
+  {id:"f1m22", grid:"2024", name:"F1 Manager 2022", tracks:["BH","SA","AU","EMI","MIA","ES","MC","AZ","CA","GB","AT","FR","HU","BE","NL","IT","SG","JP","US","MX","BR","AE"]},
   /* the real 2026 calendar. Madrid (the Madring, round 16) isn't a track in
      F1 Manager 24, so it's left out; Imola is gone from 2026 */
-  {id:"s33-26", name:"2026 season (Sector 33 mod)", tracks:["AU","CN","JP","BH","SA","MIA","CA","MC","ES","AT","GB","BE","HU","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
+  {id:"s33-26", grid:"2026", name:"2026 season (Sector 33 mod)", tracks:["AU","CN","JP","BH","SA","MIA","CA","MC","ES","AT","GB","BE","HU","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
 ];
 /* Each grid as its game starts: F1 Manager 2024, and the 2026 season mod by
    Sector 33, which runs on F1 Manager 24 and keeps its setup system, so the
-   solver is the same for both. The Game setting picks the grid. */
+   solver is the same for both. The calendar picked under Game sets the grid. */
 const TEAMS_2024 = [
   ["Red Bull Racing","#3671C6",["Max Verstappen","Sergio Pérez"]],
   ["Mercedes","#27F4D2",["Lewis Hamilton","George Russell"]],
@@ -836,12 +837,12 @@ const TEAMS_2026 = [
   ["Cadillac","#8C8F94",["Sergio Pérez","Valtteri Bottas"]],
 ];
 const GRIDS = {
-  "2024":{id:"2024", name:"F1 Manager 2024", label:"2024 teams", cal:"f1m24", teams:TEAMS_2024},
-  "2026":{id:"2026", name:"2026 mod by Sector 33", label:"2026 teams", cal:"s33-26", teams:TEAMS_2026, trackSet:"f1m24"},
+  "2024":{id:"2024", name:"F1 Manager 2024", label:"2024 teams", teams:TEAMS_2024},
+  "2026":{id:"2026", name:"2026 mod by Sector 33", label:"2026 teams", teams:TEAMS_2026, trackSet:"f1m24"},
 };
 /* the tracks a game offers: every track, or for the 2026 mod only the ones in
    F1 Manager 24 itself (Imola is there, off the 2026 calendar; Paul Ricard isn't) */
-const inGame=id=>{ const g=grid(); return !g.trackSet || GAME_CALENDARS.find(c=>c.id===g.trackSet).tracks.includes(id); };
+const inGame=(id,g=grid())=>{ return !g.trackSet || GAME_CALENDARS.find(c=>c.id===g.trackSet).tracks.includes(id); };
 /* a driver or team is looked up on the chosen grid first, then on the other
    one, so a driver who left the grid keeps the team they had */
 const gridsInOrder=()=>{ const g=grid(); return [g,...Object.values(GRIDS).filter(x=>x!==g)]; };
@@ -1059,9 +1060,9 @@ function normalize(st){
   st.custom=(Array.isArray(st.custom)?st.custom:[]).filter(c=>c&&typeof c.name==="string"&&c.name).map(c=>({name:c.name,team:str(c.team)}));
   if(!["light","dark"].includes(st.theme)) st.theme=null;
   st.calendars=(Array.isArray(st.calendars)?st.calendars:[]).filter(c=>c&&c.id&&Array.isArray(c.tracks))
-    .map(c=>({id:String(c.id),name:String(c.name||"My calendar"),tracks:c.tracks.filter(t=>TRACK[t])})).filter(c=>c.tracks.length);
+    .map(c=>({id:String(c.id),name:String(c.name||"My calendar"),grid:GRIDS[c.grid]?c.grid:GRIDS[st.grid]?st.grid:"2024",tracks:c.tracks.filter(t=>TRACK[t])})).filter(c=>c.tracks.length);
   if(!["livery","carbon","midnight"].includes(st.style)) st.style="livery";
-  if(!GRIDS[st.grid]) st.grid="2024";
+  delete st.grid;   // the grid now comes from the calendar
   st.active=Math.min(Math.max(0,Math.floor(+st.active)||0),st.slots.length-1);
   return st;
 }
@@ -1085,7 +1086,7 @@ const CUSTOM_COLOR="#e8132b";
 const userTeam=n=>state.teams.find(t=>t.name===n);
 const calendars=()=>[...GAME_CALENDARS,...state.calendars];
 const calendar=()=>calendars().find(c=>c.id===state.calendar)||GAME_CALENDARS[0];
-const grid=()=>GRIDS[state.grid]||GRIDS["2024"];
+const grid=()=>GRIDS[calendar().grid]||GRIDS["2024"];
 /* a slot's team: the one picked for it, else the grid driver's team.
    A team you made wins over a game team of the same name, so one you made
    before it joined a grid (say Cadillac) keeps its colour. */
@@ -1873,7 +1874,7 @@ $("themeBtn").addEventListener("click",()=>{
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{ applyTheme(); renderSettings(); });
 
 /* ---------- Settings: appearance, style, calendar ---------- */
-let calDraft=null;   // {id, name, tracks} while a calendar is being made or edited
+let calDraft=null;   // {id, name, grid, tracks} while a calendar is being made or edited
 const STYLES=[
   ["livery","Livery","Calm team colours on the weekend card"],
   ["carbon","Carbon","Neutral, with the team colour only as an accent"],
@@ -1891,14 +1892,13 @@ function renderSettings(){
   const appr=state.style==="midnight"?"dark":(state.theme||"auto");
   $("apprChoices").dataset.locked=String(state.style==="midnight");
   $("apprChoices").querySelectorAll(".choice").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.appr===appr)));
-  $("gameChoices").querySelectorAll(".choice").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.grid===grid().id)));
   $("styleChoices").innerHTML=STYLES.map(([id,name,desc])=>
     `<button class="stylecard" type="button" role="radio" aria-checked="${state.style===id}" data-style="${id}">${stylePreview(id)}<b>${name}</b><small>${desc}</small></button>`).join("");
   const active=calendar().id;
   $("calList").innerHTML=calendars().map(c=>{
     const own=!GAME_CALENDARS.includes(c), n=c.tracks.length;
     return `<div class="calrow"><button class="cal" type="button" role="radio" aria-checked="${c.id===active}" data-cal="${esc(c.id)}"><span class="radio"></span>
-      <span class="ct"><b>${esc(c.name)}</b><small>${n} round${n===1?"":"s"}${own?", your calendar":""}</small></span></button>
+      <span class="ct"><b>${esc(c.name)}</b><small>${n} round${n===1?"":"s"}, ${GRIDS[c.grid].id} grid${own?", your calendar":""}</small></span></button>
       ${own?`<button class="btn ghost sm" type="button" data-editcal="${esc(c.id)}">Edit</button>`:""}</div>`;
   }).join("")+`<button class="cal calnew" type="button" id="calNew">+ New calendar</button>`;
   const editing=!!calDraft;
@@ -1908,7 +1908,8 @@ function renderSettings(){
 function renderCalEditor(){
   if(document.activeElement!==$("calName")) $("calName").value=calDraft.name;
   const order=calDraft.tracks, first=GAME_CALENDARS[0].tracks;
-  const all=[...first,...TRACKS.map(t=>t.id).filter(id=>!first.includes(id))].filter(id=>inGame(id) || order.includes(id));
+  const all=[...first,...TRACKS.map(t=>t.id).filter(id=>!first.includes(id))].filter(id=>inGame(id,GRIDS[calDraft.grid]) || order.includes(id));
+  $("calGrid").querySelectorAll(".choice").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.grid===calDraft.grid)));
   $("calTracks").innerHTML=all.map(id=>{ const n=order.indexOf(id);
     return `<button class="tchip" type="button" aria-pressed="${n>=0}" data-track="${id}"><span class="no">${n>=0?n+1:"+"}</span><span class="tl">${esc(TRACK[id].name)}</span></button>`; }).join("");
   $("calCount").textContent=`${order.length} round${order.length===1?"":"s"} so far.`;
@@ -1925,13 +1926,14 @@ $("apprChoices").addEventListener("click",ev=>{
   state.theme=b.dataset.appr==="auto"?null:b.dataset.appr; save();
   withFade(()=>{ applyTheme(); renderSettings(); });
 });
-/* the game picks the grid and switches to that game's calendar; drivers and runs are kept */
-$("gameChoices").addEventListener("click",ev=>{
-  const b=ev.target.closest(".choice"); if(!b || b.dataset.grid===grid().id || busy) return;
-  state.grid=b.dataset.grid; state.calendar=grid().cal;
-  teamDraft=null; blendColours(); renderAll(); renderSettings();
-  toast(`${grid().name}: drivers and calendar updated`);
-});
+/* picking a game or calendar sets the grid too; drivers and runs are kept */
+function setCalendar(id,msg){
+  const was=grid();
+  state.calendar=id;
+  if(grid()!==was){ teamDraft=null; blendColours(); }
+  renderAll(); renderSettings();
+  if(msg) toast(msg);
+}
 $("styleChoices").addEventListener("click",ev=>{
   const b=ev.target.closest(".stylecard"); if(!b) return;
   state.style=b.dataset.style; save();
@@ -1939,11 +1941,14 @@ $("styleChoices").addEventListener("click",ev=>{
 });
 $("calList").addEventListener("click",ev=>{
   const ed=ev.target.closest("[data-editcal]");
-  if(ed){ const c=state.calendars.find(c=>c.id===ed.dataset.editcal); calDraft={id:c.id,name:c.name,tracks:c.tracks.slice()}; renderSettings(); $("calEditor").scrollIntoView({block:"nearest"}); return; }
-  if(ev.target.closest("#calNew")){ calDraft={id:null,name:"My calendar",tracks:calendar().tracks.slice()}; renderSettings(); $("calEditor").scrollIntoView({block:"nearest"}); return; }
-  const c=ev.target.closest("[data-cal]"); if(!c) return;
-  state.calendar=c.dataset.cal; save(); renderSettings(); renderWeekend();
-  toast(`Calendar: ${calendar().name}`);
+  if(ed){ const c=state.calendars.find(c=>c.id===ed.dataset.editcal); calDraft={id:c.id,name:c.name,grid:c.grid,tracks:c.tracks.slice()}; renderSettings(); $("calEditor").scrollIntoView({block:"nearest"}); return; }
+  if(ev.target.closest("#calNew")){ calDraft={id:null,name:"My calendar",grid:grid().id,tracks:calendar().tracks.slice()}; renderSettings(); $("calEditor").scrollIntoView({block:"nearest"}); return; }
+  const c=ev.target.closest("[data-cal]"); if(!c || busy || c.dataset.cal===calendar().id) return;
+  setCalendar(c.dataset.cal,calendars().find(x=>x.id===c.dataset.cal).name);
+});
+$("calGrid").addEventListener("click",ev=>{
+  const b=ev.target.closest(".choice"); if(!b) return;
+  calDraft.grid=b.dataset.grid; renderCalEditor();
 });
 $("calName").addEventListener("input",ev=>{ calDraft.name=ev.target.value; });
 $("calTracks").addEventListener("click",ev=>{
@@ -1957,16 +1962,19 @@ $("calClear").addEventListener("click",()=>{ calDraft.tracks=[]; renderCalEditor
 $("calSave").addEventListener("click",()=>{
   if(!calDraft.tracks.length) return;
   const name=calDraft.name.trim()||"My calendar";
-  if(calDraft.id){ const c=state.calendars.find(c=>c.id===calDraft.id); c.name=name; c.tracks=calDraft.tracks.slice(); }
-  else { const id="c"+Date.now().toString(36); state.calendars.push({id,name,tracks:calDraft.tracks.slice()}); state.calendar=id; }
-  calDraft=null; save(); renderSettings(); renderWeekend(); toast("Calendar saved");
+  const was=grid();
+  if(calDraft.id){ const c=state.calendars.find(c=>c.id===calDraft.id); c.name=name; c.grid=calDraft.grid; c.tracks=calDraft.tracks.slice(); }
+  else { const id="c"+Date.now().toString(36); state.calendars.push({id,name,grid:calDraft.grid,tracks:calDraft.tracks.slice()}); state.calendar=id; }
+  calDraft=null;
+  if(grid()!==was){ teamDraft=null; blendColours(); }
+  renderAll(); renderSettings(); toast("Calendar saved");
 });
 $("calDelete").addEventListener("click",()=>{
   const c=state.calendars.find(c=>c.id===calDraft.id);
   if(!c || !confirm(`Delete the calendar ${c.name}? Your runs aren't affected.`)) return;
   state.calendars=state.calendars.filter(x=>x!==c);
   if(state.calendar===c.id) state.calendar=GAME_CALENDARS[0].id;
-  calDraft=null; save(); renderSettings(); renderWeekend();
+  calDraft=null; renderAll(); renderSettings();
 });
 
 /* ---------- Copy the setup, and short messages ---------- */

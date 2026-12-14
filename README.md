@@ -19,17 +19,16 @@ It is one static page (`index.html`). There is no server, no account, no ads and
 
 The settings button (three sliders, top right) has:
 
-- **Game:** F1 Manager 2024, or the 2026 season (Sector 33 mod). This sets the driver and team lists and switches to that game's calendar. Your drivers and runs are kept; a driver who isn't on the chosen grid keeps their old team.
+- **Game:** F1 Manager 2024 (24 rounds), 2023 (23), 2022 (22, with Paul Ricard) or the 2026 season from Sector 33's mod (23), or your own calendar: name it, pick the 2024 or 2026 grid, and tap the tracks in race order. Your pick sets the driver and team lists and the round order for Next track. Your drivers and runs are kept, and a driver who isn't on the chosen grid keeps their old team.
 - **Appearance:** Auto (follows your phone), Light or Dark. The sun/moon button switches quickly.
 - **Style:**
   - **Livery:** the weekend card in a calm, deep version of your team's colour.
   - **Carbon:** neutral, with the team colour only as an accent.
   - **Midnight:** black and dim, for playing in the dark.
-- **Calendar:** F1 Manager 2024 (24 rounds), 2023 (23), 2022 (22, with Paul Ricard), the 2026 season (23), or your own: name it and tap the tracks in race order.
 
 ### The 2026 season mod
 
-The 2026 option follows the real 2026 season: 11 teams with Audi and Cadillac, the 2026 driver line-ups, and the 2026 calendar. Madrid's new circuit isn't a track in F1 Manager 24, so that round is left out (23 rounds), and Imola is gone. With the 2026 game chosen, the track picker and the calendar editor offer only the tracks in F1 Manager 24. Imola is still there (under Other tracks, or in your own calendar), and Paul Ricard, which isn't in F1 Manager 24, doesn't appear. A driver who is already at Paul Ricard keeps it until they move on. If your copy of the mod runs a different calendar, make your own under Calendar. The mod runs on F1 Manager 24 and keeps its setup system, so the setup maths and base setups are the same as for 2024. Pit Wall isn't connected to Sector 33.
+The 2026 option follows the real 2026 season: 11 teams with Audi and Cadillac, the 2026 driver line-ups, and the 2026 calendar. Madrid's new circuit isn't a track in F1 Manager 24, so that round is left out (23 rounds), and Imola is gone. With the 2026 game chosen, the track picker and the calendar editor offer only the tracks in F1 Manager 24. Imola is still there (under Other tracks, or in your own calendar), and Paul Ricard, which isn't in F1 Manager 24, doesn't appear. A driver who is already at Paul Ricard keeps it until they move on. If your copy of the mod runs a different calendar, make your own under Game with the 2026 grid. The mod runs on F1 Manager 24 and keeps its setup system, so the setup maths and base setups are the same as for 2024. Pit Wall isn't connected to Sector 33.
 
 Team colours are never painted raw across big areas. The page keeps the team's hue but sets a comfortable brightness and caps how vivid it gets, so even neon colours stay easy on the eyes and text stays readable.
 
