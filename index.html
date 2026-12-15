@@ -457,9 +457,8 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
 .choice{border:0;background:transparent;border-radius:9px;min-height:40px;font-weight:600;color:var(--muted);transition:background-color 200ms ease,color 200ms ease}
 .choice[aria-checked="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .choices[data-locked="true"]{opacity:.5;pointer-events:none}
-.choices.two{grid-template-columns:repeat(2,1fr)}
+.choices.grids .choice{padding:8px 4px;line-height:1.25}
 .choice small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
-.choices.two .choice{padding:8px 6px;line-height:1.25}
 .caled .choices{margin-bottom:12px}
 .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stylecard{display:grid;gap:8px;padding:10px;border-radius:14px;border:2px solid var(--rule);background:var(--sheet-2);text-align:left;transition:border-color 200ms ease,transform 160ms var(--ease-out)}
@@ -683,7 +682,7 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
       <li>Press <strong>Find next setup</strong>. The run is saved and the sliders move to the next setup to try.</li>
       <li>Repeat until every area is purple (Optimal).</li>
     </ol>
-    <p>The settings button at the top (the three sliders) has the game, which sets the drivers, teams and calendar (F1 Manager 2024, 2023, 2022, the 2026 season from Sector 33's mod, or a calendar you make yourself), the appearance, and three styles. Next track follows that calendar, and going past the last round starts a new season.</p>
+    <p>The settings button at the top (the three sliders) has the game, which sets the drivers, teams and calendar (F1 Manager 2024, 2023, 2022, the 2025 season from wiechuz's mod, the 2026 season from Sector 33's mod, or a calendar you make yourself), the appearance, and three styles. Next track follows that calendar, and going past the last round starts a new season.</p>
     <p>The shaded band under each feedback area is where the driver's ideal can still be, and the pin is the current setup. Every run narrows the band. On each slider, the small notch marks the base setup and the dashed ring marks the last run.</p>
     <p>If one of your answers can't be right alongside the others, a red card under Driver feedback points to it, says what the driver most likely said, and fixes it in one tap.</p>
     <p>Once Pit Wall has opened once, it works with no signal: everything is saved on your device, and Your data at the bottom says when it's ready.</p>
@@ -715,8 +714,9 @@ dialog.sheet[open]{animation:sheetin 340ms var(--ease-out)}
     <div class="caled" id="calEditor" hidden>
       <input type="text" id="calName" maxlength="32" placeholder="Calendar name" aria-label="Calendar name" autocomplete="off">
       <p class="hint">Drivers and teams</p>
-      <div class="choices two" id="calGrid" role="radiogroup" aria-label="Drivers and teams">
+      <div class="choices grids" id="calGrid" role="radiogroup" aria-label="Drivers and teams">
         <button class="choice" type="button" role="radio" data-grid="2024">2024 grid<small>F1 Manager 2024</small></button>
+        <button class="choice" type="button" role="radio" data-grid="2025">2025 grid<small>wiechuz mod</small></button>
         <button class="choice" type="button" role="radio" data-grid="2026">2026 grid<small>Sector 33 mod</small></button>
       </div>
       <p class="hint">Tap the tracks in race order. Tap a numbered track to take it out. <span class="count" id="calCount"></span> <button class="linkbtn" id="calClear" type="button">Start empty</button></p>
@@ -805,13 +805,16 @@ const GAME_CALENDARS = [
   {id:"f1m24", grid:"2024", name:"F1 Manager 2024", tracks:["BH","SA","AU","JP","CN","MIA","EMI","MC","CA","ES","AT","GB","HU","BE","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
   {id:"f1m23", grid:"2024", name:"F1 Manager 2023", tracks:["BH","SA","AU","AZ","MIA","EMI","MC","ES","CA","AT","GB","HU","BE","NL","IT","SG","JP","QA","US","MX","BR","LV","AE"]},
   {id:"f1m22", grid:"2024", name:"F1 Manager 2022", tracks:["BH","SA","AU","EMI","MIA","ES","MC","AZ","CA","GB","AT","FR","HU","BE","NL","IT","SG","JP","US","MX","BR","AE"]},
+  /* the real 2025 calendar, as wiechuz's 2025 Season DLC mod runs it; every round is a track in F1 Manager 24 */
+  {id:"wz-25", grid:"2025", name:"2025 season (wiechuz mod)", tracks:["AU","CN","JP","BH","SA","MIA","EMI","MC","ES","CA","AT","GB","BE","HU","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
   /* the real 2026 calendar. Madrid (the Madring, round 16) isn't a track in
      F1 Manager 24, so it's left out; Imola is gone from 2026 */
   {id:"s33-26", grid:"2026", name:"2026 season (Sector 33 mod)", tracks:["AU","CN","JP","BH","SA","MIA","CA","MC","ES","AT","GB","BE","HU","NL","IT","AZ","SG","US","MX","BR","LV","QA","AE"]},
 ];
-/* Each grid as its game starts: F1 Manager 2024, and the 2026 season mod by
-   Sector 33, which runs on F1 Manager 24 and keeps its setup system, so the
-   solver is the same for both. The calendar picked under Game sets the grid. */
+/* Each grid as its game starts: F1 Manager 2024, the 2025 season mod by
+   wiechuz and the 2026 season mod by Sector 33. Both mods run on F1 Manager 24
+   and keep its setup system, so the solver is the same for all three. The
+   calendar picked under Game sets the grid. */
 const TEAMS_2024 = [
   ["Red Bull Racing","#3671C6",["Max Verstappen","Sergio Pérez"]],
   ["Mercedes","#27F4D2",["Lewis Hamilton","George Russell"]],
@@ -823,6 +826,19 @@ const TEAMS_2024 = [
   ["Visa Cash App RB","#6692FF",["Yuki Tsunoda","Daniel Ricciardo"]],
   ["Kick Sauber","#52E252",["Valtteri Bottas","Zhou Guanyu"]],
   ["Haas","#B6BABD",["Nico Hülkenberg","Kevin Magnussen"]],
+];
+/* 2025 as the season opened in Melbourne: Lawson at Red Bull, Doohan at Alpine */
+const TEAMS_2025 = [
+  ["McLaren","#FF8000",["Lando Norris","Oscar Piastri"]],
+  ["Ferrari","#E8002D",["Charles Leclerc","Lewis Hamilton"]],
+  ["Red Bull Racing","#3671C6",["Max Verstappen","Liam Lawson"]],
+  ["Mercedes","#27F4D2",["George Russell","Kimi Antonelli"]],
+  ["Aston Martin","#229971",["Fernando Alonso","Lance Stroll"]],
+  ["Alpine","#00A1E8",["Pierre Gasly","Jack Doohan"]],
+  ["Haas","#B6BABD",["Esteban Ocon","Oliver Bearman"]],
+  ["Racing Bulls","#6C98FF",["Yuki Tsunoda","Isack Hadjar"]],
+  ["Williams","#1868DB",["Alexander Albon","Carlos Sainz"]],
+  ["Kick Sauber","#52E252",["Nico Hülkenberg","Gabriel Bortoleto"]],
 ];
 const TEAMS_2026 = [
   ["McLaren","#FF8000",["Lando Norris","Oscar Piastri"]],
@@ -839,14 +855,17 @@ const TEAMS_2026 = [
 ];
 const GRIDS = {
   "2024":{id:"2024", name:"F1 Manager 2024", label:"2024 teams", teams:TEAMS_2024},
+  "2025":{id:"2025", name:"2025 mod by wiechuz", label:"2025 teams", teams:TEAMS_2025, trackSet:"f1m24"},
   "2026":{id:"2026", name:"2026 mod by Sector 33", label:"2026 teams", teams:TEAMS_2026, trackSet:"f1m24"},
 };
-/* the tracks a game offers: every track, or for the 2026 mod only the ones in
+/* the tracks a game offers: every track, or for the mods only the ones in
    F1 Manager 24 itself (Imola is there, off the 2026 calendar; Paul Ricard isn't) */
 const inGame=(id,g=grid())=>{ return !g.trackSet || GAME_CALENDARS.find(c=>c.id===g.trackSet).tracks.includes(id); };
-/* a driver or team is looked up on the chosen grid first, then on the other
-   one, so a driver who left the grid keeps the team they had */
-const gridsInOrder=()=>{ const g=grid(); return [g,...Object.values(GRIDS).filter(x=>x!==g)]; };
+/* a driver or team is looked up on the chosen grid first, then on the
+   nearest other season (the later one on a tie), so a driver who isn't on the
+   grid keeps the team they had closest to it */
+const gridsInOrder=()=>{ const g=grid(), y=+g.id;
+  return [g,...Object.values(GRIDS).filter(x=>x!==g).sort((a,b)=>Math.abs(+a.id-y)-Math.abs(+b.id-y) || +b.id-+a.id)]; };
 function driverTeam(name){
   for(const g of gridsInOrder()) for(const [team,color,ds] of g.teams) if(ds.includes(name)) return {team,color};
   return null;

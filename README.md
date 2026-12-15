@@ -1,6 +1,6 @@
 # Pit Wall: F1 Manager Setup Calculator
 
-A car setup calculator for **F1 Manager 2024**, which also works with 2023 and 2022, and with Sector 33's **2026 season mod** for F1 Manager 24. Enter the setup you ran and what the driver said about it, and it works out the next setup to try.
+A car setup calculator for **F1 Manager 2024**, which also works with 2023 and 2022, and with two season mods for F1 Manager 24: wiechuz's **2025 Season DLC** and Sector 33's **2026 season mod**. Enter the setup you ran and what the driver said about it, and it works out the next setup to try.
 
 It is one static page (`index.html`). There is no server, no account, no ads and no tracking, and it loads nothing from other websites. Once it has been opened, it works with no signal, and when you are online it always loads the newest version.
 
@@ -19,12 +19,16 @@ It is one static page (`index.html`). There is no server, no account, no ads and
 
 The settings button (three sliders, top right) has:
 
-- **Game:** F1 Manager 2024 (24 rounds), 2023 (23), 2022 (22, with Paul Ricard) or the 2026 season from Sector 33's mod (23), or your own calendar: name it, pick the 2024 or 2026 grid, and tap the tracks in race order. Your pick sets the driver and team lists and the round order for Next track. Your drivers and runs are kept, and a driver who isn't on the chosen grid keeps their old team.
+- **Game:** F1 Manager 2024 (24 rounds), 2023 (23), 2022 (22, with Paul Ricard), the 2025 season from wiechuz's mod (24), the 2026 season from Sector 33's mod (23), or your own calendar: name it, pick the 2024, 2025 or 2026 grid, and tap the tracks in race order. Your pick sets the driver and team lists and the round order for Next track. Your drivers and runs are kept, and a driver who isn't on the chosen grid keeps the team they had in the nearest season.
 - **Appearance:** Auto (follows your phone), Light or Dark. The sun/moon button switches quickly.
 - **Style:**
   - **Livery:** the weekend card in a calm, deep version of your team's colour.
   - **Carbon:** neutral, with the team colour only as an accent.
   - **Midnight:** black and dim, for playing in the dark.
+
+### The 2025 season mod
+
+The 2025 option follows the real 2025 season as it opened in Melbourne: 10 teams, with Lawson at Red Bull, Tsunoda and Hadjar at Racing Bulls, Doohan at Alpine and Sauber still Kick Sauber, and the 24-round 2025 calendar. Every 2025 track is in F1 Manager 24, Imola included. Paul Ricard isn't in F1 Manager 24, so it isn't offered. The mod runs on F1 Manager 24 and keeps its setup system, so the setup maths and base setups are the same as for 2024. Pit Wall isn't connected to wiechuz.
 
 ### The 2026 season mod
 
